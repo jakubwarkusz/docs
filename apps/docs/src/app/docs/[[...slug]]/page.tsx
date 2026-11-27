@@ -1,5 +1,6 @@
+import { PageHeader } from "@wrksz/docs/docs";
 import { pageMetadata } from "@wrksz/docs/seo";
-import { Lead, Prose, Title, typography } from "@wrksz/docs/typography";
+import { Prose, typography } from "@wrksz/docs/typography";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { site } from "../../../site";
@@ -24,10 +25,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
 
 	return (
 		<article className="mx-auto w-full max-w-3xl">
-			<header className="flex flex-col gap-2">
-				<Title>{page.data.title}</Title>
-				{page.data.description ? <Lead>{page.data.description}</Lead> : null}
-			</header>
+			<PageHeader source={source} page={page} />
 			<Prose className="mt-10">
 				<Body components={typography} />
 			</Prose>

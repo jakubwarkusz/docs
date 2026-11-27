@@ -2,6 +2,8 @@ import { type ComponentProps, type ReactNode, useId } from "react";
 
 type IconProps = ComponentProps<"svg">;
 
+const hole = { fill: "black", stroke: "none" } as const;
+
 function Solid({ children, ...props }: IconProps & { children: ReactNode }) {
 	const mask = `solid-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 	return (
@@ -154,6 +156,40 @@ export function ArrowUpRightIcon(props: IconProps) {
 	return (
 		<Solid {...props}>
 			<path fill="none" d="M3.75 12.25 11.75 4.25M5.75 3.75h6.5v6.5" />
+		</Solid>
+	);
+}
+
+export function SparkIcon(props: IconProps) {
+	return (
+		<Solid {...props}>
+			<path d="M6.75 2.5c.4 2.9 1.35 3.85 4.25 4.25-2.9.4-3.85 1.35-4.25 4.25-.4-2.9-1.35-3.85-4.25-4.25 2.9-.4 3.85-1.35 4.25-4.25Z" />
+			<path fill="none" d="M12.25 10.5v3M10.75 12h3" />
+		</Solid>
+	);
+}
+
+export function FlaskIcon(props: IconProps) {
+	return (
+		<Solid {...props}>
+			<path
+				fill="none"
+				d="M5.5 2.25h5M6.5 2.25v3.5l-3.75 6a1.25 1.25 0 0 0 1.07 1.75h8.36a1.25 1.25 0 0 0 1.07-1.75l-3.75-6v-3.5"
+			/>
+			<path d="M4.3 9.25h7.4l1.55 2.5a1.25 1.25 0 0 1-1.07 1.75H3.82a1.25 1.25 0 0 1-1.07-1.75Z" />
+		</Solid>
+	);
+}
+
+export function WarningIcon(props: IconProps) {
+	return (
+		<Solid {...props}>
+			<path
+				stroke="none"
+				d="M6.7 2.25a1.5 1.5 0 0 1 2.6 0l5.45 9.5A1.5 1.5 0 0 1 13.45 14H2.55a1.5 1.5 0 0 1-1.3-2.25Z"
+			/>
+			<rect x="7.25" y="5.4" width="1.5" height="3.4" rx="0.75" {...hole} />
+			<circle cx="8" cy="11" r="0.9" {...hole} />
 		</Solid>
 	);
 }

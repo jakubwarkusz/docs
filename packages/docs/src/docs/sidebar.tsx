@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Brand } from "../components/brand";
 import { ArrowUpRightIcon, GitHubIcon, SearchIcon } from "../components/icons";
+import { Status } from "../components/status";
 import { ThemeSwitch } from "../components/theme-switch";
 import { useSearch } from "../search";
 import { githubUrl } from "../site";
 import { useSite } from "../site-context";
-import type { PageStatus, TreeNode } from "../source";
+import type { TreeNode } from "../source";
 
 const ROW =
 	"flex h-8 w-full items-center gap-2 rounded-lg px-2 text-sm outline-none transition-[color,background-color,box-shadow] duration-150";
@@ -20,17 +21,6 @@ const CURRENT = "docs-current text-fd-foreground";
 
 const ICON_BUTTON =
 	"flex size-8 items-center justify-center rounded-lg text-fd-foreground/70 outline-none transition-[color,background-color,scale] duration-150 hover:bg-fd-accent hover:text-fd-foreground focus-visible:ring-2 focus-visible:ring-fd-ring active:scale-[0.96]";
-
-const STATUS: Record<PageStatus, string> = { new: "New", beta: "Beta", deprecated: "Deprecated" };
-
-function Status({ status }: { status?: PageStatus }) {
-	if (!status) return null;
-	return (
-		<span className="ms-auto rounded-full bg-fd-accent px-1.5 text-xs leading-5 text-fd-muted-foreground">
-			{STATUS[status]}
-		</span>
-	);
-}
 
 function PageRow({
 	href,
@@ -85,10 +75,14 @@ function Nodes({
 								rel="noreferrer noopener"
 								className={`${ROW} ${IDLE} focus-visible:ring-2 focus-visible:ring-fd-ring`}
 							>
-								{node.title}
-								<Status {...(node.status ? { status: node.status } : {})} />
+								<span className="truncate">{node.title}</span>
+								<Status
+									{...(node.status ? { status: node.status } : {})}
+									iconOnly
+									className="ms-auto"
+								/>
 								<ArrowUpRightIcon
-									className={`size-3 text-fd-muted-foreground ${node.status ? "" : "ms-auto"}`}
+									className={`size-3 shrink-0 text-fd-muted-foreground ${node.status ? "" : "ms-auto"}`}
 								/>
 							</a>
 						</li>
@@ -103,11 +97,17 @@ function Nodes({
 									current={pathname === node.url}
 									onNavigate={onNavigate}
 								>
-									{node.title}
-									<Status {...(node.status ? { status: node.status } : {})} />
+									<span className="truncate">{node.title}</span>
+									<Status
+										{...(node.status ? { status: node.status } : {})}
+										iconOnly
+										className="ms-auto"
+									/>
 								</PageRow>
 							) : (
-								<span className={`${ROW} text-fd-foreground/70`}>{node.title}</span>
+								<span className={`${ROW} text-fd-foreground/70`}>
+									<span className="truncate">{node.title}</span>
+								</span>
 							)}
 							<div className="ms-4 border-s border-fd-border ps-2">
 								<Nodes
@@ -126,8 +126,12 @@ function Nodes({
 							current={pathname === node.url}
 							onNavigate={onNavigate}
 						>
-							{node.title}
-							<Status {...(node.status ? { status: node.status } : {})} />
+							<span className="truncate">{node.title}</span>
+							<Status
+								{...(node.status ? { status: node.status } : {})}
+								iconOnly
+								className="ms-auto"
+							/>
 						</PageRow>
 					</li>
 				);

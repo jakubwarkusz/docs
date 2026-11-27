@@ -3,13 +3,20 @@ import { join, resolve } from "node:path";
 import { cache } from "react";
 import { type Compiled, compileMdx } from "./compile";
 import { type ContentFolder, type ContentPage, scanContent } from "./scan";
-import { buildTree, flattenTree, type TreeNode, type TreePage } from "./tree";
+import {
+	buildTree,
+	type Crumb,
+	findTrail,
+	flattenTree,
+	type TreeNode,
+	type TreePage,
+} from "./tree";
 
 export { ContentError } from "./errors";
 export type { Frontmatter, PageStatus } from "./frontmatter";
 export type { ContentPage } from "./scan";
 export type { TocEntry } from "./toc";
-export type { TreeFolder, TreeLink, TreeNode, TreePage, TreeSection } from "./tree";
+export type { Crumb, TreeFolder, TreeLink, TreeNode, TreePage, TreeSection } from "./tree";
 
 export type SourceOptions = {
 	dir: string;
@@ -67,6 +74,9 @@ export function createSource({
 		},
 		tree(): TreeNode[] {
 			return load().tree;
+		},
+		breadcrumbs(page: ContentPage): Crumb[] {
+			return findTrail(load().tree, page.url) ?? [];
 		},
 		neighbours(page: ContentPage): { previous?: TreePage; next?: TreePage } {
 			const order = load().order;

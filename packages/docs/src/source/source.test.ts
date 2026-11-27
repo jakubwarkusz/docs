@@ -157,6 +157,30 @@ describe("source", () => {
 		});
 	});
 
+	it("lists the sections and folders above a page as breadcrumbs", () => {
+		const dir = content({
+			"index.mdx": page("Introduction"),
+			"api/index.mdx": page("API"),
+			"api/hooks/use-dialog.mdx": page("useDialog"),
+			"api/hooks/meta.json": JSON.stringify({ title: "Hooks" }),
+			"changelog.mdx": page("Changelog"),
+			"meta.json": JSON.stringify({ pages: ["index", "api", "# Project", "changelog"] }),
+		});
+		const source = createSource({ dir });
+		const crumbs = (slugs: string[]) => {
+			const found = source.page(slugs);
+			if (!found) throw new Error("missing page");
+			return source.breadcrumbs(found);
+		};
+		expect(crumbs([])).toEqual([]);
+		expect(crumbs(["api"])).toEqual([]);
+		expect(crumbs(["api", "hooks", "use-dialog"])).toEqual([
+			{ title: "API", url: "/docs/api" },
+			{ title: "Hooks" },
+		]);
+		expect(crumbs(["changelog"])).toEqual([{ title: "Project" }]);
+	});
+
 	it("compiles MDX and collects headings with unique ids", async () => {
 		const dir = content({
 			"index.mdx": page(

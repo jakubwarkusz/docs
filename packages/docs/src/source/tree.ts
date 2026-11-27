@@ -82,6 +82,25 @@ export function buildTree(root: ContentFolder): TreeNode[] {
 	return children(root, false);
 }
 
+export type Crumb = { title: string; url?: string };
+
+export function findTrail(nodes: TreeNode[], url: string): Crumb[] | undefined {
+	let section: Crumb[] = [];
+	for (const node of nodes) {
+		if (node.type === "section") section = [{ title: node.title }];
+		if ((node.type === "page" || node.type === "folder") && node.url === url) return section;
+		if (node.type !== "folder") continue;
+		const trail = findTrail(node.children, url);
+		if (trail)
+			return [
+				...section,
+				{ title: node.title, ...(node.url ? { url: node.url } : {}) },
+				...trail,
+			];
+	}
+	return undefined;
+}
+
 export function flattenTree(nodes: TreeNode[]): TreePage[] {
 	return nodes.flatMap((node): TreePage[] => {
 		if (node.type === "page") return [node];
