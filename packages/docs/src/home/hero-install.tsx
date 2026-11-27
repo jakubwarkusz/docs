@@ -80,6 +80,7 @@ export function HeroInstall() {
 													<Menu.RadioItem
 														key={mgr.label}
 														value={mgr.label}
+														closeOnClick
 														className="install-menu-item"
 													>
 														<span className="flex-1">
