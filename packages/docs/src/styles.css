@@ -567,3 +567,33 @@ html:has(.menu-panel:popover-open) {
 .docs-list .docs-list {
 	margin-top: 0.5rem;
 }
+
+@keyframes docs-enter {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes docs-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+.docs-enter {
+	animation: docs-enter 400ms cubic-bezier(0.23, 1, 0.32, 1) var(--docs-enter-delay, 0ms) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.docs-enter {
+		animation: docs-fade 200ms ease-out both;
+	}
+}
