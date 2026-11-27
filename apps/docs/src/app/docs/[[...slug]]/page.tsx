@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Lead, Prose, Title, typography } from "@wrksz/docs/typography";
 import { source } from "../../../source";
 
 export const dynamicParams = false;
@@ -21,13 +22,13 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
 
 	return (
 		<article className="mx-auto w-full max-w-3xl">
-			<h1 className="text-2xl font-medium">{page.data.title}</h1>
-			{page.data.description ? (
-				<p className="mt-1 text-fd-muted-foreground">{page.data.description}</p>
-			) : null}
-			<div className="mt-8 [&_h2]:mt-8 [&_h2]:font-medium [&_p]:mt-3 [&_table]:mt-3">
-				<Body />
-			</div>
+			<header className="flex flex-col gap-2">
+				<Title>{page.data.title}</Title>
+				{page.data.description ? <Lead>{page.data.description}</Lead> : null}
+			</header>
+			<Prose className="mt-10">
+				<Body components={typography} />
+			</Prose>
 		</article>
 	);
 }

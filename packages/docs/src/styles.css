@@ -511,3 +511,59 @@ html:has(.menu-panel:popover-open) {
 	scrollbar-width: thin;
 	scrollbar-color: color-mix(in oklab, var(--color-fd-foreground) 20%, transparent) transparent;
 }
+
+.docs-prose {
+	display: flow-root;
+
+	& > * + * {
+		margin-top: 1.25rem;
+	}
+
+	& > :is(h2) {
+		margin-top: 3rem;
+	}
+
+	& > :is(h3, h4) {
+		margin-top: 2rem;
+	}
+
+	& > :is(h2, h3, h4) + * {
+		margin-top: 0.75rem;
+	}
+
+	& > hr {
+		margin-block: 2.5rem;
+	}
+}
+
+.docs-list > li {
+	position: relative;
+	padding-inline-start: 1.75rem;
+}
+
+.docs-list > li::before {
+	position: absolute;
+	inset-inline-start: 0;
+	color: var(--color-fd-muted-foreground);
+}
+
+.docs-list-bullets > li::before {
+	content: "-";
+}
+
+.docs-list-ordered {
+	counter-reset: docs-list;
+}
+
+.docs-list-ordered > li {
+	counter-increment: docs-list;
+}
+
+.docs-list-ordered > li::before {
+	content: counter(docs-list) ".";
+	font-variant-numeric: tabular-nums;
+}
+
+.docs-list .docs-list {
+	margin-top: 0.5rem;
+}

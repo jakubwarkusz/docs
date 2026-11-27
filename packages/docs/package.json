@@ -20,6 +20,7 @@
 		"./root": "./src/root.tsx",
 		"./source": "./src/source/index.ts",
 		"./styles.css": "./src/styles.css",
+		"./typography": "./src/typography.tsx",
 		"./package.json": "./package.json"
 	},
 	"scripts": {

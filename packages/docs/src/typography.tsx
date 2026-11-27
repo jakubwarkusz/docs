@@ -1,0 +1,241 @@
+import Link from "next/link";
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "./lib/cn";
+
+type Props<T extends keyof React.JSX.IntrinsicElements> = ComponentProps<T>;
+
+export function Prose({ className, ...props }: Props<"div">) {
+	return <div className={cn("docs-prose", className)} {...props} />;
+}
+
+export function Title({ className, children, ...props }: Props<"h1">) {
+	return (
+		<h1
+			className={cn(
+				"text-[1.75rem] leading-tight font-medium tracking-[-0.015em] text-balance text-fd-foreground",
+				className,
+			)}
+			{...props}
+		>
+			{children}
+		</h1>
+	);
+}
+
+export function Lead({ className, ...props }: Props<"p">) {
+	return (
+		<p
+			className={cn(
+				"text-[1.0625rem] leading-relaxed text-pretty text-fd-muted-foreground",
+				className,
+			)}
+			{...props}
+		/>
+	);
+}
+
+const HEADINGS = {
+	2: "text-xl leading-snug font-medium tracking-[-0.01em]",
+	3: "text-base leading-snug font-medium",
+	4: "text-[0.9375rem] leading-snug font-medium text-fd-muted-foreground",
+} as const;
+
+export function Heading({
+	level = 2,
+	id,
+	className,
+	children,
+	...props
+}: Omit<Props<"h2">, "id"> & { level?: 2 | 3 | 4; id?: string | undefined }) {
+	const Tag = `h${level}` as const;
+	return (
+		<Tag
+			id={id}
+			className={cn(
+				"group/heading scroll-mt-8 text-fd-foreground",
+				HEADINGS[level],
+				className,
+			)}
+			{...props}
+		>
+			{id ? (
+				<a href={`#${id}`} className="outline-none focus-visible:underline">
+					{children}
+					<span
+						aria-hidden
+						className="ms-2 text-fd-muted-foreground opacity-0 transition-opacity duration-150 group-hover/heading:opacity-100"
+					>
+						#
+					</span>
+				</a>
+			) : (
+				children
+			)}
+		</Tag>
+	);
+}
+
+export function Text({ className, ...props }: Props<"p">) {
+	return (
+		<p
+			className={cn("text-base leading-[1.7] text-pretty text-fd-foreground", className)}
+			{...props}
+		/>
+	);
+}
+
+export function Caption({ className, ...props }: Props<"p">) {
+	return (
+		<p
+			className={cn("text-sm leading-normal text-pretty text-fd-muted-foreground", className)}
+			{...props}
+		/>
+	);
+}
+
+export function Code({ className, ...props }: Props<"code">) {
+	return (
+		<code
+			className={cn(
+				"rounded-[5px] bg-fd-card px-[0.3em] py-[0.1em] font-mono text-[0.9em] text-fd-foreground wrap-anywhere",
+				className,
+			)}
+			{...props}
+		/>
+	);
+}
+
+const LINK =
+	"rounded-sm text-fd-foreground underline decoration-fd-border underline-offset-[0.2em] outline-none transition-[text-decoration-color] duration-150 hover:decoration-fd-foreground focus-visible:ring-2 focus-visible:ring-fd-ring";
+
+export function TextLink({ href = "", className, children, ...props }: Props<"a">) {
+	if (href.startsWith("/") || href.startsWith("#")) {
+		return (
+			<Link href={href} className={cn(LINK, className)} {...props}>
+				{children}
+			</Link>
+		);
+	}
+	return (
+		<a
+			href={href}
+			target="_blank"
+			rel="noreferrer noopener"
+			className={cn(LINK, className)}
+			{...props}
+		>
+			{children}
+		</a>
+	);
+}
+
+export function Strong({ className, ...props }: Props<"strong">) {
+	return <strong className={cn("font-medium text-fd-foreground", className)} {...props} />;
+}
+
+export type ListProps = ({ ordered?: false } & Props<"ul">) | ({ ordered: true } & Props<"ol">);
+
+export function List(props: ListProps) {
+	if (props.ordered) {
+		const { ordered: _ordered, className, ...rest } = props;
+		return (
+			<ol
+				className={cn(
+					"docs-list docs-list-ordered flex flex-col gap-2 text-base leading-[1.7]",
+					className,
+				)}
+				{...rest}
+			/>
+		);
+	}
+	const { ordered: _ordered, className, ...rest } = props;
+	return (
+		<ul
+			className={cn(
+				"docs-list docs-list-bullets flex flex-col gap-2 text-base leading-[1.7]",
+				className,
+			)}
+			{...rest}
+		/>
+	);
+}
+
+export function ListItem({ className, ...props }: Props<"li">) {
+	return <li className={cn("text-pretty", className)} {...props} />;
+}
+
+export function Blockquote({ className, ...props }: Props<"blockquote">) {
+	return (
+		<blockquote
+			className={cn(
+				"border-s-2 border-fd-border ps-4 text-base leading-[1.7] text-pretty text-fd-muted-foreground",
+				className,
+			)}
+			{...props}
+		/>
+	);
+}
+
+export function Separator({ className, ...props }: Props<"hr">) {
+	return <hr className={cn("border-fd-border", className)} {...props} />;
+}
+
+export function Table({ className, ...props }: Props<"table">) {
+	return (
+		<div className="docs-table overflow-x-auto">
+			<table
+				className={cn("w-full text-left text-[0.9375rem] leading-normal", className)}
+				{...props}
+			/>
+		</div>
+	);
+}
+
+export function TableHead(props: Props<"thead">) {
+	return <thead className="text-sm text-fd-muted-foreground" {...props} />;
+}
+
+export function TableHeader({ className, ...props }: Props<"th">) {
+	return <th className={cn("pe-6 pb-2 font-normal whitespace-nowrap", className)} {...props} />;
+}
+
+export function TableCell({ className, ...props }: Props<"td">) {
+	return (
+		<td
+			className={cn(
+				"border-t border-fd-border py-2.5 pe-6 align-top tabular-nums",
+				className,
+			)}
+			{...props}
+		/>
+	);
+}
+
+export function Mark({ children }: { children: ReactNode }) {
+	return <mark className="rounded-[3px] bg-fd-accent px-0.5 text-inherit">{children}</mark>;
+}
+
+const heading = (level: 2 | 3 | 4) =>
+	function MdxHeading(props: Props<"h2">) {
+		return <Heading level={level} {...props} />;
+	};
+
+export const typography = {
+	h1: Title,
+	h2: heading(2),
+	h3: heading(3),
+	h4: heading(4),
+	p: Text,
+	a: TextLink,
+	strong: Strong,
+	code: Code,
+	ul: (props: Props<"ul">) => <List {...props} />,
+	ol: (props: Props<"ol">) => <List ordered {...props} />,
+	li: ListItem,
+	blockquote: Blockquote,
+	hr: Separator,
+	table: Table,
+	thead: TableHead,
+	th: TableHeader,
+	td: TableCell,
+};
