@@ -1,0 +1,27 @@
+import type { Package } from "./registry";
+
+export type SiteLink = { label: string; href: string };
+
+export type Site = {
+	name: string;
+	package: Package;
+	description: string;
+	url: string;
+	repo: { owner: string; name: string; branch?: string; docsDir?: string };
+	footer?: { label: string; links: SiteLink[] }[];
+	nav?: SiteLink[];
+};
+
+export function defineSite(site: Site): Site {
+	return site;
+}
+
+export function githubUrl(site: Site): string {
+	return `https://github.com/${site.repo.owner}/${site.repo.name}`;
+}
+
+export function editUrl(site: Site, path: string): string {
+	const branch = site.repo.branch ?? "main";
+	const dir = site.repo.docsDir ?? "apps/docs/content/docs";
+	return `${githubUrl(site)}/blob/${branch}/${dir}/${path}`;
+}

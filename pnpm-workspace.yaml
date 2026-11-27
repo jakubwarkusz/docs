@@ -1,0 +1,11 @@
+packages:
+    - apps/*
+    - packages/*
+
+allowBuilds:
+    esbuild: true
+    lefthook: true
+    sharp: true
+
+minimumReleaseAgeExclude:
+    - "@wrksz/cue@0.1.0"

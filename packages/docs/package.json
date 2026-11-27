@@ -1,0 +1,51 @@
+{
+	"name": "@wrksz/docs",
+	"version": "0.0.0",
+	"description": "A documentation engine for Next.js: MDX, page tree, table of contents, search and llms.txt",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/jakubwarkusz/docs.git"
+	},
+	"files": [
+		"src"
+	],
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": "./src/index.ts",
+		"./root": "./src/root.tsx",
+		"./home": "./src/home/index.ts",
+		"./fonts": "./src/fonts.ts",
+		"./styles.css": "./src/styles.css",
+		"./package.json": "./package.json"
+	},
+	"scripts": {
+		"type-check": "tsc --noEmit",
+		"lint": "oxlint --config ../../oxlint.config.ts --deny-warnings src",
+		"format": "oxfmt --config ../../oxfmt.config.ts src",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@base-ui/react": "1.8.0",
+		"@vercel/analytics": "^2.0.1",
+		"@wrksz/cue": "^0.1.0",
+		"@wrksz/themes": "^2.1.2",
+		"motion": "^14.14.0",
+		"tailwind-merge": "^3.7.1"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.11",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"next": "16.4.6",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"peerDependencies": {
+		"next": ">=16",
+		"react": "^19.0.0",
+		"react-dom": "^19.0.0",
+		"tailwindcss": "^4.0.0"
+	}
+}

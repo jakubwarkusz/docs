@@ -1,0 +1,15 @@
+"use client";
+
+import { useSite } from "../site-context";
+import { WrkszMark } from "./wrksz-mark";
+
+export function Brand() {
+	const { name } = useSite();
+	return (
+		<span className="flex items-center gap-1.5">
+			<WrkszMark aria-label="wrksz" className="h-4 w-7 text-fd-foreground" />
+			<span className="text-fd-muted-foreground">/</span>
+			<span className="font-medium">{name}</span>
+		</span>
+	);
+}
