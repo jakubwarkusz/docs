@@ -473,3 +473,41 @@ html:has(.menu-panel:popover-open) {
 		transition: none;
 	}
 }
+
+:root {
+	--docs-ground: oklch(0.97 0 0);
+}
+
+.dark {
+	--docs-ground: oklch(0.15 0 0);
+}
+
+.docs-ground {
+	background: var(--docs-ground);
+}
+
+.docs-panel {
+	background: var(--panel);
+	box-shadow: 0 1px 2px oklch(0 0 0 / 4%);
+
+	&::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		box-shadow: inset 0 0 0 1px var(--control-ring);
+		pointer-events: none;
+	}
+}
+
+.docs-current {
+	background: var(--panel);
+	box-shadow:
+		0 0 0 1px var(--control-ring),
+		0 1px 2px oklch(0 0 0 / 4%);
+}
+
+.docs-scroll {
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in oklab, var(--color-fd-foreground) 20%, transparent) transparent;
+}

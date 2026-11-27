@@ -1,0 +1,187 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { Brand } from "../components/brand";
+import { ArrowUpRightIcon, GitHubIcon, SearchIcon } from "../components/icons";
+import { ThemeSwitch } from "../components/theme-switch";
+import { useSearch } from "../search";
+import { githubUrl } from "../site";
+import { useSite } from "../site-context";
+import type { PageStatus, TreeNode } from "../source";
+
+const ROW =
+	"flex h-8 w-full items-center gap-2 rounded-lg px-2 text-sm outline-none transition-[color,background-color,box-shadow] duration-150";
+
+const IDLE = "text-fd-foreground/70 hover:bg-fd-accent hover:text-fd-foreground";
+
+const CURRENT = "docs-current text-fd-foreground";
+
+const ICON_BUTTON =
+	"flex size-8 items-center justify-center rounded-lg text-fd-foreground/70 outline-none transition-[color,background-color,scale] duration-150 hover:bg-fd-accent hover:text-fd-foreground focus-visible:ring-2 focus-visible:ring-fd-ring active:scale-[0.96]";
+
+const STATUS: Record<PageStatus, string> = { new: "New", beta: "Beta", deprecated: "Deprecated" };
+
+function Status({ status }: { status?: PageStatus }) {
+	if (!status) return null;
+	return (
+		<span className="ms-auto rounded-full bg-fd-accent px-1.5 text-xs leading-5 text-fd-muted-foreground">
+			{STATUS[status]}
+		</span>
+	);
+}
+
+function PageRow({
+	href,
+	current,
+	onNavigate,
+	children,
+}: {
+	href: string;
+	current: boolean;
+	onNavigate?: () => void;
+	children: ReactNode;
+}) {
+	return (
+		<Link
+			href={href}
+			onClick={onNavigate}
+			aria-current={current ? "page" : undefined}
+			className={`${ROW} focus-visible:ring-2 focus-visible:ring-fd-ring ${current ? CURRENT : IDLE}`}
+		>
+			{children}
+		</Link>
+	);
+}
+
+function Nodes({
+	nodes,
+	pathname,
+	onNavigate,
+}: {
+	nodes: TreeNode[];
+	pathname: string;
+	onNavigate?: () => void;
+}) {
+	return (
+		<ul className="flex flex-col gap-0.5">
+			{nodes.map((node, index) => {
+				if (node.type === "section") {
+					return (
+						<li key={`section-${node.title}`} className={index > 0 ? "pt-6" : ""}>
+							<h2 className="px-2 pb-1.5 text-xs font-medium text-fd-muted-foreground">
+								{node.title}
+							</h2>
+						</li>
+					);
+				}
+				if (node.type === "link") {
+					return (
+						<li key={node.href}>
+							<a
+								href={node.href}
+								target="_blank"
+								rel="noreferrer noopener"
+								className={`${ROW} ${IDLE} focus-visible:ring-2 focus-visible:ring-fd-ring`}
+							>
+								{node.title}
+								<Status {...(node.status ? { status: node.status } : {})} />
+								<ArrowUpRightIcon
+									className={`size-3 text-fd-muted-foreground ${node.status ? "" : "ms-auto"}`}
+								/>
+							</a>
+						</li>
+					);
+				}
+				if (node.type === "folder") {
+					return (
+						<li key={`folder-${node.title}`} className="flex flex-col gap-0.5">
+							{node.url ? (
+								<PageRow
+									href={node.url}
+									current={pathname === node.url}
+									onNavigate={onNavigate}
+								>
+									{node.title}
+									<Status {...(node.status ? { status: node.status } : {})} />
+								</PageRow>
+							) : (
+								<span className={`${ROW} text-fd-foreground/70`}>{node.title}</span>
+							)}
+							<div className="ms-4 border-s border-fd-border ps-2">
+								<Nodes
+									nodes={node.children}
+									pathname={pathname}
+									onNavigate={onNavigate}
+								/>
+							</div>
+						</li>
+					);
+				}
+				return (
+					<li key={node.url}>
+						<PageRow
+							href={node.url}
+							current={pathname === node.url}
+							onNavigate={onNavigate}
+						>
+							{node.title}
+							<Status {...(node.status ? { status: node.status } : {})} />
+						</PageRow>
+					</li>
+				);
+			})}
+		</ul>
+	);
+}
+
+export function Sidebar({ tree, onNavigate }: { tree: TreeNode[]; onNavigate?: () => void }) {
+	const site = useSite();
+	const pathname = usePathname();
+	const { setOpen } = useSearch();
+
+	return (
+		<div className="flex h-full flex-col">
+			<div className="flex h-14 shrink-0 items-center justify-between px-3">
+				<Link
+					href="/"
+					onClick={onNavigate}
+					aria-label={`${site.name} home`}
+					className="flex h-8 items-center rounded-lg px-2 text-[0.9375rem] outline-none focus-visible:ring-2 focus-visible:ring-fd-ring"
+				>
+					<Brand />
+				</Link>
+				{onNavigate ? null : (
+					<button
+						type="button"
+						aria-label="Search the docs"
+						aria-keyshortcuts="Meta+K Control+K"
+						onClick={() => setOpen(true)}
+						className={ICON_BUTTON}
+					>
+						<SearchIcon className="size-4" />
+					</button>
+				)}
+			</div>
+			<nav
+				aria-label="Documentation"
+				className="docs-scroll min-h-0 flex-1 overflow-y-auto px-3 pt-4 pb-6"
+			>
+				<Nodes nodes={tree} pathname={pathname} {...(onNavigate ? { onNavigate } : {})} />
+			</nav>
+			<div className="flex shrink-0 items-center justify-between px-3 pt-2 pb-4">
+				<a
+					href={githubUrl(site)}
+					target="_blank"
+					rel="noreferrer noopener"
+					aria-label="GitHub"
+					className={ICON_BUTTON}
+				>
+					<GitHubIcon className="size-4" />
+				</a>
+				<ThemeSwitch />
+			</div>
+		</div>
+	);
+}
