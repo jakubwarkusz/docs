@@ -1,6 +1,7 @@
 import { Hero } from "@wrksz/docs/home";
 import { site } from "../../site";
+import { HeroPage } from "./hero-page";
 
 export default function HomePage() {
-	return <Hero site={site} />;
+	return <Hero site={site} art={<HeroPage />} />;
 }

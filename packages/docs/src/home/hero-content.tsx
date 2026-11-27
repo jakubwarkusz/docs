@@ -22,7 +22,7 @@ import { HeroInstall } from "./hero-install";
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 const BUTTON =
-	"inline-flex h-9 shrink-0 cursor-default items-center gap-2 rounded-[10px] px-3.5 text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:ring-2 focus-visible:ring-fd-ring focus-visible:ring-offset-2 focus-visible:ring-offset-fd-background active:scale-[0.97]";
+	"inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-[10px] px-3.5 text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:ring-2 focus-visible:ring-fd-ring focus-visible:ring-offset-2 focus-visible:ring-offset-fd-background active:scale-[0.97]";
 
 function ExternalButton({
 	href,
@@ -93,9 +93,9 @@ export function HeroContent({
 			</m.div>
 
 			<m.div className="mt-6 flex flex-wrap items-center gap-2.5" {...fadeUp(0.12)}>
-				<Link href="/docs" className={`${BUTTON} control-ink group ps-4 pe-3.5`}>
+				<Link href="/docs" className={`${BUTTON} control-ink ps-4 pe-3.5`}>
 					Get started
-					<ArrowRightIcon className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
+					<ArrowRightIcon className="size-4" />
 				</Link>
 				<ExternalButton
 					href={githubUrl(site)}
