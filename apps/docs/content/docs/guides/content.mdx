@@ -1,0 +1,24 @@
+---
+title: Writing content
+description: Frontmatter fields and how files become pages.
+status: new
+---
+
+## Frontmatter
+
+| Field | Type |
+| --- | --- |
+| `title` | string, required |
+| `description` | string |
+| `navTitle` | string |
+| `external` | URL |
+| `status` | `new`, `beta` or `deprecated` |
+| `hidden` | boolean |
+| `draft` | boolean |
+| `toc` | boolean |
+| `keywords` | list of strings |
+| `updated` | date |
+
+## Folders
+
+A folder becomes a group in the sidebar. Its `index.mdx` is the group's own page.
