@@ -2,6 +2,7 @@ import Link from "next/link";
 import { WrkszMark } from "../components/wrksz-mark";
 import { registryLabel, registryUrl } from "../registry";
 import { githubUrl, type Site } from "../site";
+import { Caption } from "../typography";
 
 const YEAR = new Date().getFullYear();
 
@@ -39,7 +40,7 @@ export function Footer({ site }: { site: Site }) {
 			</Link>
 			{COLUMNS.map((column) => (
 				<nav key={column.label} aria-label={column.label}>
-					<p className="mb-1 text-fd-muted-foreground">{column.label}</p>
+					<Caption className="mb-1">{column.label}</Caption>
 					<ul className="flex flex-col gap-1">
 						{column.links.map((link) => (
 							<li key={link.href}>
@@ -51,9 +52,9 @@ export function Footer({ site }: { site: Site }) {
 					</ul>
 				</nav>
 			))}
-			<div className="col-span-2 flex flex-col gap-1 text-fd-muted-foreground sm:items-end sm:ps-8">
-				<p>MIT License</p>
-				<p>
+			<div className="col-span-2 flex flex-col gap-1 sm:items-end sm:ps-8">
+				<Caption>MIT License</Caption>
+				<Caption>
 					© {YEAR}{" "}
 					<a
 						href="https://wrksz.dev"
@@ -62,7 +63,7 @@ export function Footer({ site }: { site: Site }) {
 					>
 						wrksz.dev
 					</a>
-				</p>
+				</Caption>
 			</div>
 		</footer>
 	);

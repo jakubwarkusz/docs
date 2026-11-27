@@ -17,6 +17,7 @@ import { Shortcut } from "../components/ui/kbd";
 import { formatCount } from "../lib/format";
 import { githubUrl } from "../site";
 import { useSite } from "../site-context";
+import { Caption, Lead, Title } from "../typography";
 import { HeroInstall } from "./hero-install";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -84,12 +85,8 @@ export function HeroContent({
 			{art ? <m.div {...fadeUp(0)}>{art}</m.div> : null}
 
 			<m.div className={art ? "mt-8 sm:mt-10" : "pt-16 sm:pt-24"} {...fadeUp(0.06)}>
-				<h1 className="text-lg font-medium leading-snug text-fd-foreground">
-					{site.package.name}
-				</h1>
-				<p className="max-w-xl text-base leading-relaxed text-fd-muted-foreground">
-					{site.description}
-				</p>
+				<Title className="text-lg leading-snug tracking-normal">{site.package.name}</Title>
+				<Lead className="max-w-xl text-base">{site.description}</Lead>
 			</m.div>
 
 			<m.div className="mt-6 flex flex-wrap items-center gap-2.5" {...fadeUp(0.12)}>
@@ -114,10 +111,12 @@ export function HeroContent({
 				<HeroInstall />
 			</m.div>
 
-			<m.p className="mt-4 text-sm text-fd-muted-foreground max-sm:hidden" {...fadeUp(0.18)}>
-				Press <Shortcut keys="mod+k" size="sm" className="mx-0.5 align-middle" /> to search
-				the docs.
-			</m.p>
+			<m.div className="mt-4 max-sm:hidden" {...fadeUp(0.18)}>
+				<Caption>
+					Press <Shortcut keys="mod+k" size="sm" className="mx-0.5 align-middle" /> to
+					search the docs.
+				</Caption>
+			</m.div>
 		</>
 	);
 }
