@@ -1,6 +1,8 @@
+import { pageMetadata } from "@wrksz/docs/seo";
+import { Lead, Prose, Title, typography } from "@wrksz/docs/typography";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Lead, Prose, Title, typography } from "@wrksz/docs/typography";
+import { site } from "../../../site";
 import { source } from "../../../source";
 
 export const dynamicParams = false;
@@ -12,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata(props: PageProps<"/docs/[[...slug]]">): Promise<Metadata> {
 	const page = source.page((await props.params).slug);
 	if (!page) notFound();
-	return { title: page.data.title, description: page.data.description };
+	return pageMetadata(site, source, page);
 }
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {

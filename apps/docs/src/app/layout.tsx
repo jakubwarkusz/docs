@@ -1,15 +1,12 @@
 import { fontVariables } from "@wrksz/docs/fonts";
 import { DocsRoot } from "@wrksz/docs/root";
+import { siteMetadata } from "@wrksz/docs/seo";
 import type { Metadata } from "next";
 import "./global.css";
 import { site } from "../site";
 import { source } from "../source";
 
-export const metadata: Metadata = {
-	metadataBase: new URL(site.url),
-	title: { default: site.package.name, template: `%s | ${site.package.name}` },
-	description: site.description,
-};
+export const metadata: Metadata = siteMetadata(site);
 
 export default function Layout({ children }: LayoutProps<"/">) {
 	return (
