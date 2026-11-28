@@ -2,11 +2,14 @@ import Link from "next/link";
 import { type ComponentProps, isValidElement, type ReactNode } from "react";
 import { Badge } from "./components/badge";
 import { Callout } from "./components/callout";
+import { Card, Cards } from "./components/cards";
 import { CodeBody } from "./components/code-body";
 import { CodeGroup } from "./components/code-group";
 import { CopyCode } from "./components/copy-code";
+import { Details } from "./components/details";
 import { HeadingLink } from "./components/heading-link";
 import { Install } from "./components/install";
+import { Do, Dont, Pair, Pairs } from "./components/practice";
 import { Prop, Props as PropList } from "./components/props";
 import { Steps } from "./components/steps";
 import { MdxTab, MdxTabs } from "./components/mdx-tabs";
@@ -254,10 +257,13 @@ export function CodeBlock({
 
 export { Badge, type BadgeTone } from "./components/badge";
 export { Callout, type CalloutType } from "./components/callout";
+export { Card, Cards } from "./components/cards";
 export { CodeGroup } from "./components/code-group";
 export { ContentTabs } from "./components/content-tabs";
 export { CodeTabs, type CodeTab } from "./components/code-tabs";
+export { Details } from "./components/details";
 export { Install } from "./components/install";
+export { Do, Dont, Pair, Pairs } from "./components/practice";
 export { Prop, Props } from "./components/props";
 export { Steps } from "./components/steps";
 
@@ -291,8 +297,15 @@ export const typography = {
 	pre: CodeBlock,
 	Badge,
 	Callout,
+	Card,
+	Cards,
 	CodeGroup,
+	Details,
+	Do,
+	Dont,
 	Install,
+	Pair,
+	Pairs,
 	Prop,
 	Props: PropList,
 	PropsTable: PropList,
