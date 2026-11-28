@@ -1,4 +1,4 @@
-import { PageHeader } from "@wrksz/docs/docs";
+import { DocsPage, PageHeader } from "@wrksz/docs/docs";
 import { pageMetadata } from "@wrksz/docs/seo";
 import { Prose, typography } from "@wrksz/docs/typography";
 import type { Metadata } from "next";
@@ -21,14 +21,14 @@ export async function generateMetadata(props: PageProps<"/docs/[[...slug]]">): P
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
 	const page = source.page((await props.params).slug);
 	if (!page) notFound();
-	const { Body } = await source.render(page);
+	const { Body, toc } = await source.render(page);
 
 	return (
-		<article className="mx-auto w-full max-w-3xl">
+		<DocsPage toc={page.data.toc === false ? [] : toc}>
 			<PageHeader source={source} page={page} />
 			<Prose className="mt-10">
 				<Body components={typography} />
 			</Prose>
-		</article>
+		</DocsPage>
 	);
 }

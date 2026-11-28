@@ -519,6 +519,10 @@ html:has(.menu-panel:popover-open) {
 		margin-top: 1.25rem;
 	}
 
+	& > :first-child {
+		margin-top: 0;
+	}
+
 	& > :is(h2) {
 		margin-top: 3rem;
 	}
@@ -596,4 +600,13 @@ html:has(.menu-panel:popover-open) {
 	.docs-enter {
 		animation: docs-fade 200ms ease-out both;
 	}
+}
+
+.docs-toc-thumb {
+	opacity: 0;
+	transition: opacity 150ms ease-out;
+}
+
+.docs-toc-title {
+	animation: docs-fade 200ms ease-out both;
 }

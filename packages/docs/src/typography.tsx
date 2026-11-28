@@ -52,7 +52,7 @@ export function Heading({
 		<Tag
 			id={id}
 			className={cn(
-				"group/heading scroll-mt-8 text-fd-foreground",
+				"group/heading scroll-mt-20 text-fd-foreground xl:scroll-mt-8",
 				HEADINGS[level],
 				className,
 			)}
