@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Children, type ComponentProps, isValidElement, type ReactNode } from "react";
+import { AgentPrompt } from "./components/agent-prompt";
 import { Badge } from "./components/badge";
 import { Callout } from "./components/callout";
 import { Card, Cards } from "./components/cards";
@@ -233,6 +234,7 @@ export function CodeBlock({
 	);
 }
 
+export { AgentPrompt } from "./components/agent-prompt";
 export { Badge, type BadgeTone } from "./components/badge";
 export { Callout, type CalloutType } from "./components/callout";
 export { Card, Cards } from "./components/cards";
@@ -284,6 +286,7 @@ export const typography = {
 	th: MdxHeadCell,
 	td: MdxCell,
 	pre: CodeBlock,
+	AgentPrompt,
 	Badge,
 	Callout,
 	Card,

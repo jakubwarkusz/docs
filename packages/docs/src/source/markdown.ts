@@ -19,7 +19,9 @@ import remarkMdx from "remark-mdx";
 import remarkParse from "remark-parse";
 import remarkStringify from "remark-stringify";
 import { unified } from "unified";
+import { fillPrompt } from "../agents";
 import { installCommands, npm, type Registry } from "../registry";
+import { promptOf } from "./prompt";
 
 export type JsxElement = MdxJsxFlowElement | MdxJsxTextElement;
 
@@ -53,6 +55,8 @@ export type MarkdownOptions = {
 	registry?: Registry;
 	/** Registries `<Install registry="…">` can name. */
 	registries?: Record<string, Registry>;
+	/** Path of the page being exported, e.g. `/docs/guides`; fills `{page}` in prompts. */
+	pageUrl?: string;
 	/** Lowerings for the site's own components; they replace built-ins of the same name. */
 	components?: Record<string, Lowering>;
 };
@@ -131,6 +135,31 @@ export const builtInLowerings: Record<string, Lowering> = {
 		const heading = strong(text(title ? `${label}: ` : label), ...(title ? inline(title) : []));
 		return [
 			{ type: "blockquote", children: [paragraph(heading), ...(children as BlockContent[])] },
+		];
+	},
+
+	AgentPrompt(element, { attr, children: nodes, inline, options }) {
+		const { prompt, code } = promptOf(element as MdxJsxFlowElement);
+		const origin = (options.origin ?? "").replace(/\/$/, "");
+		const filled = fillPrompt(prompt, {
+			origin,
+			page: `${origin}${(options.pageUrl ?? "").replace(/\/$/, "")}.md`,
+		});
+		// The fence is the prompt itself; it is printed once, filled in, at the end.
+		const rest = code
+			? nodes.filter((node) => !(node.type === "code" && node.value === code.value))
+			: nodes;
+		return [
+			{
+				type: "blockquote",
+				children: [
+					paragraph(
+						strong(text("Prompt for an AI agent: "), ...inline(string(attr("title")))),
+					),
+					...(rest as BlockContent[]),
+					{ type: "code", lang: "text", value: filled },
+				],
+			},
 		];
 	},
 

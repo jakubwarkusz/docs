@@ -1,3 +1,4 @@
+import type { Agent } from "./agents";
 import type { Package } from "./registry";
 
 export type SiteLink = { label: string; href: string };
@@ -10,6 +11,11 @@ export type Site = {
 	repo: { owner: string; name: string; branch?: string; docsDir?: string };
 	footer?: { label: string; links: SiteLink[] }[];
 	nav?: SiteLink[];
+	/**
+	 * Agents `<AgentPrompt>` offers, by id (`claude-code`, `codex`, `cursor`, `claude`,
+	 * `chatgpt`, `grok`) or as `defineAgent` objects. Defaults to Claude Code, Codex, Cursor.
+	 */
+	agents?: (string | Agent)[];
 };
 
 export function defineSite(site: Site): Site {

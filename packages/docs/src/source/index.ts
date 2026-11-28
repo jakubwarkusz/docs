@@ -107,6 +107,7 @@ export function createSource({
 		markdown(page: ContentPage, options: MarkdownOptions = {}): string {
 			return mdxToMarkdown(page.body, {
 				baseUrl,
+				pageUrl: page.url,
 				...options,
 				title: page.data.title,
 				...(page.data.description ? { description: page.data.description } : {}),

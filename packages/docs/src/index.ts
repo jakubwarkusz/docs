@@ -1,3 +1,4 @@
+export { type Agent, BUILT_IN_AGENTS, DEFAULT_AGENTS, defineAgent, fillPrompt } from "./agents";
 export {
 	defineRegistry,
 	installCommands,
