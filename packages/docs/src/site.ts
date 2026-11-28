@@ -3,6 +3,20 @@ import type { Package } from "./registry";
 
 export type SiteLink = { label: string; href: string };
 
+/** An announcement shown in a bar above every page. */
+export type SiteBanner = {
+	/** Identifies this announcement; a reader who closes it sees the next one with a new id. */
+	id: string;
+	/** The announcement itself, e.g. `@wrksz/docs 0.2.0 is out.` */
+	text: string;
+	/** Where the link goes, e.g. `/docs/changelog`. */
+	href?: string;
+	/** Text of the link. Defaults to `Read more`. */
+	link?: string;
+	/** Whether the bar has a close button. Defaults to `true`. */
+	dismissible?: boolean;
+};
+
 export type Site = {
 	name: string;
 	package: Package;
@@ -31,6 +45,8 @@ export type Site = {
 	 * Mount the route at `app/og/[[...path]]/route.tsx` first.
 	 */
 	ogImages?: boolean;
+	/** An announcement bar above every page, e.g. for a new release. */
+	banner?: SiteBanner;
 };
 
 export function defineSite(site: Site): Site {

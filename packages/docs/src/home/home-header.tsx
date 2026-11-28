@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ComponentProps, CSSProperties, MouseEvent } from "react";
 import { SearchIcon } from "../components/icons";
+import { Banner } from "../components/banner";
 import { Brand } from "../components/brand";
 import { ThemeSwitch } from "../components/theme-switch";
 import { Shortcut } from "../components/ui/kbd";
@@ -41,8 +42,9 @@ export function HomeHeader() {
 	};
 
 	return (
-		<header className="home-header sticky top-0 z-40 w-full px-4 pt-4 pb-4 sm:pt-6">
-			<div className="mx-auto flex h-10 w-full max-w-4xl items-center justify-between gap-4">
+		<header className="home-header sticky top-0 z-40 w-full pb-4">
+			<Banner />
+			<div className="mx-auto flex h-10 w-[calc(100%-2rem)] max-w-4xl items-center justify-between gap-4 mt-4 sm:mt-6">
 				<span className="flex min-w-0 items-center gap-2.5 text-sm">
 					<Link
 						href="/"

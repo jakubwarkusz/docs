@@ -6,6 +6,10 @@ html {
 	background-color: var(--color-fd-background);
 }
 
+html[data-banner-closed] [data-docs-banner] {
+	display: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
 	html {
 		overscroll-behavior-y: none;
