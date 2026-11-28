@@ -2,6 +2,7 @@ import { compile, run } from "@mdx-js/mdx";
 import type { MDXContent } from "mdx/types";
 import * as runtime from "react/jsx-runtime";
 import remarkGfm from "remark-gfm";
+import { rehypeHighlight } from "./highlight";
 import { ContentError } from "./errors";
 import { rehypeToc, type TocEntry } from "./toc";
 
@@ -21,7 +22,7 @@ export async function compileMdx(
 				outputFormat: "function-body",
 				development: false,
 				remarkPlugins: [remarkGfm],
-				rehypePlugins: [[rehypeToc, { toc }]],
+				rehypePlugins: [[rehypeToc, { toc }], rehypeHighlight],
 			}),
 		);
 	} catch (error) {

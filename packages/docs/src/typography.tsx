@@ -1,5 +1,7 @@
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, isValidElement, type ReactNode } from "react";
+import { CopyCode } from "./components/copy-code";
+import { ScrollArea } from "./components/ui/scroll-area";
 import { cn } from "./lib/cn";
 
 type Props<T extends keyof React.JSX.IntrinsicElements> = ComponentProps<T>;
@@ -211,6 +213,51 @@ export function TableCell({ className, ...props }: Props<"td">) {
 	);
 }
 
+type PreProps = Props<"pre"> & { "data-title"?: string; "data-language"?: string };
+
+/**
+ * A highlighted code block. `rehypeHighlight` renders the `<pre>`; this frames it with the
+ * file name from the fence's `title="…"`, a copy button that leaves out lines a diff
+ * removes, and a horizontal scroll area.
+ */
+export function CodeBlock({
+	"data-title": title,
+	"data-language": language,
+	className,
+	children,
+	...props
+}: PreProps) {
+	// MDX renders the inner <code> with the inline `code` component.
+	const lines = isValidElement<{ children?: ReactNode }>(children)
+		? children.props.children
+		: children;
+
+	return (
+		<figure
+			data-code-block
+			className="docs-code relative overflow-hidden rounded-xl bg-fd-card [--scroll-area-bg:var(--color-fd-card)]"
+		>
+			{title ? (
+				<figcaption className="flex h-10 items-center border-b border-fd-border ps-4 pe-12 font-mono text-[0.8125rem] text-fd-muted-foreground">
+					<span className="truncate">{title}</span>
+				</figcaption>
+			) : null}
+			{title ? (
+				<CopyCode className="absolute top-1 right-1" />
+			) : (
+				<span className="absolute top-2 right-0 z-3 flex bg-[linear-gradient(to_right,transparent,var(--color-fd-card)_1.25rem)] ps-6 pe-2">
+					<CopyCode />
+				</span>
+			)}
+			<ScrollArea orientation="horizontal" edgeButtons={false} className="rounded-b-xl">
+				<pre {...props} data-language={language} className={cn("docs-code-pre", className)}>
+					<code>{lines}</code>
+				</pre>
+			</ScrollArea>
+		</figure>
+	);
+}
+
 export function Mark({ children }: { children: ReactNode }) {
 	return <mark className="rounded-[3px] bg-fd-accent px-0.5 text-inherit">{children}</mark>;
 }
@@ -238,4 +285,5 @@ export const typography = {
 	thead: TableHead,
 	th: TableHeader,
 	td: TableCell,
+	pre: CodeBlock,
 };
