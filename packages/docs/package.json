@@ -11,7 +11,9 @@
 		"src"
 	],
 	"type": "module",
-	"sideEffects": false,
+	"sideEffects": [
+		"*.css"
+	],
 	"exports": {
 		".": "./src/index.ts",
 		"./docs": "./src/docs/index.ts",
@@ -27,6 +29,7 @@
 		"./package.json": "./package.json"
 	},
 	"scripts": {
+		"build": "tsdown && tsx scripts/prepare-package.ts",
 		"type-check": "tsc --noEmit",
 		"lint": "oxlint --config ../../oxlint.config.ts --deny-warnings src",
 		"format": "oxfmt --config ../../oxfmt.config.ts src",
