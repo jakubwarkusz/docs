@@ -8,8 +8,11 @@ import { currentSection, jumpTo, watchReading } from "./reading";
 
 const INDENT = 12;
 
+/** Same hit area as the sidebar: flush links, a pixel of padding keeps the rows apart. */
+const HIT = "group block py-px outline-none";
+
 const ROW =
-	"flex h-8 w-full items-center rounded-lg pe-2 text-sm outline-none transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-fd-ring";
+	"block h-8 w-full truncate rounded-lg pe-2 text-sm leading-8 transition-[color,background-color,box-shadow] duration-150 group-focus-visible:ring-2 group-focus-visible:ring-fd-ring";
 
 /** Reading progress drawn on the icon grid: 16px, a 1.5px stroke with round ends. */
 function ProgressRing({ ringRef }: { ringRef: React.Ref<SVGCircleElement> }) {
@@ -119,7 +122,7 @@ export function TocBar({
 				>
 					<div className="min-h-0 overflow-hidden">
 						<nav aria-label={label} className="border-t border-fd-border">
-							<ol className="docs-scroll flex max-h-[60svh] flex-col gap-0.5 overflow-y-auto overscroll-contain p-1.5">
+							<ol className="docs-scroll flex max-h-[60svh] flex-col overflow-y-auto overscroll-contain p-1.5">
 								{toc.map((entry, index) => (
 									<li key={entry.id}>
 										<a
@@ -130,18 +133,22 @@ export function TocBar({
 											aria-current={
 												index === current ? "location" : undefined
 											}
-											style={{
-												paddingInlineStart:
-													8 + (entry.depth - min) * INDENT,
-											}}
-											className={cn(
-												ROW,
-												index === current
-													? "bg-fd-accent text-fd-foreground"
-													: "text-fd-foreground/70 hover:bg-fd-accent hover:text-fd-foreground",
-											)}
+											className={HIT}
 										>
-											<span className="truncate">{entry.title}</span>
+											<span
+												style={{
+													paddingInlineStart:
+														8 + (entry.depth - min) * INDENT,
+												}}
+												className={cn(
+													ROW,
+													index === current
+														? "bg-fd-accent text-fd-foreground"
+														: "text-fd-foreground/70 group-hover:bg-fd-accent group-hover:text-fd-foreground",
+												)}
+											>
+												{entry.title}
+											</span>
 										</a>
 									</li>
 								))}

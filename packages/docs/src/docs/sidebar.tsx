@@ -12,10 +12,16 @@ import { githubUrl } from "../site";
 import { useSite } from "../site-context";
 import type { TreeNode } from "../source";
 
-const ROW =
-	"flex h-8 w-full items-center gap-2 rounded-lg px-2 text-sm outline-none transition-[color,background-color,box-shadow] duration-150";
+/**
+ * Rows sit flush with no gap between them, so the pointer never falls between two links.
+ * The link is the hit area; a pixel of padding on each side keeps the drawn rows apart.
+ */
+const HIT = "group block py-px outline-none";
 
-const IDLE = "text-fd-foreground/70 hover:bg-fd-accent hover:text-fd-foreground";
+const ROW =
+	"flex h-8 w-full items-center gap-2 rounded-lg px-2 text-sm transition-[color,background-color,box-shadow] duration-150 group-focus-visible:ring-2 group-focus-visible:ring-fd-ring";
+
+const IDLE = "text-fd-foreground/70 group-hover:bg-fd-accent group-hover:text-fd-foreground";
 
 const CURRENT = "docs-current text-fd-foreground";
 
@@ -38,9 +44,9 @@ function PageRow({
 			href={href}
 			onClick={onNavigate}
 			aria-current={current ? "page" : undefined}
-			className={`${ROW} focus-visible:ring-2 focus-visible:ring-fd-ring ${current ? CURRENT : IDLE}`}
+			className={HIT}
 		>
-			{children}
+			<span className={`${ROW} ${current ? CURRENT : IDLE}`}>{children}</span>
 		</Link>
 	);
 }
@@ -55,7 +61,7 @@ function Nodes({
 	onNavigate?: () => void;
 }) {
 	return (
-		<ul className="flex flex-col gap-0.5">
+		<ul className="flex flex-col">
 			{nodes.map((node, index) => {
 				if (node.type === "section") {
 					return (
@@ -73,24 +79,26 @@ function Nodes({
 								href={node.href}
 								target="_blank"
 								rel="noreferrer noopener"
-								className={`${ROW} ${IDLE} focus-visible:ring-2 focus-visible:ring-fd-ring`}
+								className={HIT}
 							>
-								<span className="truncate">{node.title}</span>
-								<Status
-									{...(node.status ? { status: node.status } : {})}
-									iconOnly
-									className="ms-auto"
-								/>
-								<ArrowUpRightIcon
-									className={`size-3 shrink-0 text-fd-muted-foreground ${node.status ? "" : "ms-auto"}`}
-								/>
+								<span className={`${ROW} ${IDLE}`}>
+									<span className="truncate">{node.title}</span>
+									<Status
+										{...(node.status ? { status: node.status } : {})}
+										iconOnly
+										className="ms-auto"
+									/>
+									<ArrowUpRightIcon
+										className={`size-3 shrink-0 text-fd-muted-foreground ${node.status ? "" : "ms-auto"}`}
+									/>
+								</span>
 							</a>
 						</li>
 					);
 				}
 				if (node.type === "folder") {
 					return (
-						<li key={`folder-${node.title}`} className="flex flex-col gap-0.5">
+						<li key={`folder-${node.title}`} className="flex flex-col">
 							{node.url ? (
 								<PageRow
 									href={node.url}
@@ -105,8 +113,10 @@ function Nodes({
 									/>
 								</PageRow>
 							) : (
-								<span className={`${ROW} text-fd-foreground/70`}>
-									<span className="truncate">{node.title}</span>
+								<span className="block py-px">
+									<span className={`${ROW} text-fd-foreground/70`}>
+										<span className="truncate">{node.title}</span>
+									</span>
 								</span>
 							)}
 							<div className="ms-4 border-s border-fd-border ps-2">
