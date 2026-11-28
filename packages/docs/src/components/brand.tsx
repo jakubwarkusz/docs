@@ -12,7 +12,8 @@ export function Brand() {
 			<span className="inline-flex items-baseline gap-1.5">
 				<span className="font-medium">{name}</span>
 				{version ? (
-					<span className="text-xs text-fd-muted-foreground tabular-nums">
+					// Up 1px from the shared baseline, so the label's middle sits on the mark's middle.
+					<span className="relative -top-px text-xs text-fd-muted-foreground tabular-nums">
 						v{version}
 					</span>
 				) : null}
