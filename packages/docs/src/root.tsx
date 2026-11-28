@@ -2,6 +2,7 @@ import { ThemeProvider } from "@wrksz/themes/next";
 import type { ReactNode } from "react";
 import "@wrksz/cue/styles.css";
 import { Analytics } from "./components/deferred-analytics";
+import { Toaster } from "./components/ui/toast";
 import { packageManagerScript } from "./lib/package-manager-script";
 import { appThemes, themeProviderDefaults } from "./lib/theme-config";
 import { type SearchPage, SearchProvider } from "./search";
@@ -25,6 +26,7 @@ export function DocsRoot({
 					<SearchProvider pages={pages}>{children}</SearchProvider>
 				</SiteProvider>
 			</ThemeProvider>
+			<Toaster />
 			<Analytics />
 		</>
 	);

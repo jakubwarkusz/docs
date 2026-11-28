@@ -476,10 +476,18 @@ html:has(.menu-panel:popover-open) {
 
 :root {
 	--docs-ground: oklch(0.97 0 0);
+	--color-info: oklch(55% 0.13 250);
+	--color-success: oklch(56% 0.13 155);
+	--color-warning: oklch(70% 0.15 70);
+	--color-danger: oklch(55% 0.19 27);
 }
 
 .dark {
 	--docs-ground: oklch(0.15 0 0);
+	--color-info: oklch(72% 0.12 250);
+	--color-success: oklch(73% 0.13 155);
+	--color-warning: oklch(80% 0.14 75);
+	--color-danger: oklch(70% 0.16 25);
 }
 
 .docs-ground {

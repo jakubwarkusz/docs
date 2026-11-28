@@ -4,6 +4,7 @@ import { Menu } from "@base-ui/react/menu";
 import { type ReactNode, useRef } from "react";
 import { useCopied } from "../lib/use-copied";
 import { CheckIcon, ChevronDownIcon, CopyIcon } from "../components/icons";
+import { toast } from "../components/ui/toast";
 import { usePackageManager, usePmReady, writePm } from "../lib/package-manager";
 import { installCommands } from "../registry";
 import { useSite } from "../site-context";
@@ -26,6 +27,23 @@ function Parts({ pm, command, trigger }: { pm: string; command: string; trigger?
 			<code className="ms-[1ch] whitespace-pre text-(--code-arg)">{rest}</code>
 		</>
 	);
+}
+
+/** Switches the package manager and copies its command, so picking one is all it takes. */
+async function pickAndCopy(
+	registry: Parameters<typeof writePm>[0],
+	manager: string,
+	command: string,
+) {
+	writePm(registry, manager);
+	try {
+		await navigator.clipboard.writeText(command);
+		toast.success("Copied to clipboard", {
+			description: <code className="font-mono text-[0.8125rem]">{command}</code>,
+		});
+	} catch {
+		toast.error("Could not copy", { description: "Select the command and copy it instead." });
+	}
 }
 
 export function HeroInstall() {
@@ -94,7 +112,13 @@ export function HeroInstall() {
 											<Menu.RadioGroup
 												value={pm}
 												onValueChange={(value: string) =>
-													writePm(pkg.registry, value)
+													pickAndCopy(
+														pkg.registry,
+														value,
+														commands.find(
+															(item) => item.manager === value,
+														)?.command ?? "",
+													)
 												}
 											>
 												{commands.map((item) => (

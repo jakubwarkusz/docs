@@ -193,3 +193,59 @@ export function WarningIcon(props: IconProps) {
 		</Solid>
 	);
 }
+
+export function InfoIcon(props: IconProps) {
+	return (
+		<Solid {...props}>
+			<circle cx="8" cy="8" r="6.5" stroke="none" />
+			<circle cx="8" cy="5.35" r="0.9" {...hole} />
+			<rect x="7.25" y="7.25" width="1.5" height="4.25" rx="0.75" {...hole} />
+		</Solid>
+	);
+}
+
+export function SuccessIcon(props: IconProps) {
+	return (
+		<Solid {...props}>
+			<circle cx="8" cy="8" r="6.5" stroke="none" />
+			<path fill="none" stroke="black" d="m5.25 8.25 1.85 1.85 3.65-4.35" />
+		</Solid>
+	);
+}
+
+export function DangerIcon(props: IconProps) {
+	return (
+		<Solid {...props}>
+			<circle cx="8" cy="8" r="6.5" stroke="none" />
+			<rect x="7.25" y="4.25" width="1.5" height="4.5" rx="0.75" {...hole} />
+			<circle cx="8" cy="10.85" r="0.9" {...hole} />
+		</Solid>
+	);
+}
+
+export function SpinnerIcon(props: IconProps) {
+	return (
+		<Solid {...props}>
+			<path fill="none" d="M8 2.5a5.5 5.5 0 1 1-5.5 5.5" />
+		</Solid>
+	);
+}
+
+export function RetryIcon(props: IconProps) {
+	return (
+		<Solid {...props}>
+			<path
+				fill="none"
+				d="M13.25 8.1a5.25 5.25 0 1 1-5.25-5.25c1.47 0 2.88.58 3.93 1.6l1.32 1.65M13.25 2.6v3.5h-3.5"
+			/>
+		</Solid>
+	);
+}
+
+export function CloseIcon(props: IconProps) {
+	return (
+		<Solid {...props}>
+			<path fill="none" d="m4.25 4.25 7.5 7.5m0-7.5-7.5 7.5" />
+		</Solid>
+	);
+}

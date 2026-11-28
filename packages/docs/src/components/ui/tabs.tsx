@@ -71,7 +71,7 @@ export function TabsList({
 						renderBeforeHydration
 						className={
 							pill
-								? "absolute top-(--active-tab-top) left-(--active-tab-left) -z-0 h-(--active-tab-height) w-(--active-tab-width) rounded-lg bg-linear-to-b from-(--control-raised-top) to-(--control-raised-bottom) shadow-[0_0_0_1px_var(--control-ring),0_1px_2px_var(--control-shade)] transition-[left,width] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+								? "absolute top-(--active-tab-top) left-(--active-tab-left) z-0 h-(--active-tab-height) w-(--active-tab-width) rounded-lg bg-linear-to-b from-(--control-raised-top) to-(--control-raised-bottom) shadow-[0_0_0_1px_var(--control-ring),0_1px_2px_var(--control-shade)] transition-[left,width] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
 								: "absolute bottom-0 left-(--active-tab-left) h-0.5 w-(--active-tab-width) rounded-full bg-fd-foreground transition-[left,width] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
 						}
 					/>
