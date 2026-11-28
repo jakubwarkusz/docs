@@ -137,11 +137,6 @@ kbd {
 	--color-fd-overlay: oklch(0 0 0 / 60%);
 }
 
-/* The match keeps its padded background without pushing the letters around it apart. */
-[data-cue-root] mark[data-cue-match] {
-	margin-inline: -2px;
-}
-
 [data-cue-root],
 [data-cue-overlay] {
 	--cue-bg: var(--color-fd-popover);
