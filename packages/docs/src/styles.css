@@ -548,15 +548,17 @@ html:has(.menu-panel:popover-open) {
 	}
 }
 
-.docs-callout-body {
+/* Smaller text blocks inside components: callout bodies and prop descriptions. */
+:is(.docs-callout-body, .docs-compact) {
 	& > * + * {
 		margin-top: 0.625rem;
 	}
 
-	/* Paragraphs and lists take the callout's smaller size, not the page's. */
+	/* Paragraphs and lists take the block's smaller size and colour, not the page's. */
 	& :is(p, li, ul, ol) {
 		font-size: inherit;
 		line-height: inherit;
+		color: inherit;
 	}
 }
 
@@ -567,6 +569,47 @@ html:has(.menu-panel:popover-open) {
 
 p + .docs-callout-body {
 	margin-top: 0.125rem;
+}
+
+.docs-steps {
+	--step: 1.5rem;
+	position: relative;
+	counter-reset: docs-step;
+	padding-inline-start: calc(var(--step) + 0.875rem);
+
+	/* The line runs behind the numbers, from the first step down. */
+	&::before {
+		content: "";
+		position: absolute;
+		inset-block: calc(var(--step) / 2) 0;
+		inset-inline-start: calc(var(--step) / 2 - 0.5px);
+		width: 1px;
+		background: var(--color-fd-border);
+	}
+
+	& > h3 {
+		position: relative;
+		counter-increment: docs-step;
+	}
+
+	& > h3::before {
+		content: counter(docs-step);
+		position: absolute;
+		top: 50%;
+		inset-inline-start: calc(-1 * (var(--step) + 0.875rem));
+		display: grid;
+		place-items: center;
+		width: var(--step);
+		height: var(--step);
+		translate: 0 -50%;
+		border-radius: 9999px;
+		background: var(--panel);
+		box-shadow: 0 0 0 1px var(--control-ring);
+		font-size: 0.75rem;
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+		color: var(--color-fd-foreground);
+	}
 }
 
 .docs-list > li {

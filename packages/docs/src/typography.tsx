@@ -6,6 +6,8 @@ import { CodeBody } from "./components/code-body";
 import { CodeGroup } from "./components/code-group";
 import { CopyCode } from "./components/copy-code";
 import { Install } from "./components/install";
+import { Prop, Props as PropList } from "./components/props";
+import { Steps } from "./components/steps";
 import { MdxTab, MdxTabs } from "./components/mdx-tabs";
 import { cn } from "./lib/cn";
 
@@ -267,6 +269,8 @@ export { CodeGroup } from "./components/code-group";
 export { ContentTabs } from "./components/content-tabs";
 export { CodeTabs, type CodeTab } from "./components/code-tabs";
 export { Install } from "./components/install";
+export { Prop, Props } from "./components/props";
+export { Steps } from "./components/steps";
 
 export function Mark({ children }: { children: ReactNode }) {
 	return <mark className="rounded-[3px] bg-fd-accent px-0.5 text-inherit">{children}</mark>;
@@ -300,6 +304,10 @@ export const typography = {
 	Callout,
 	CodeGroup,
 	Install,
+	Prop,
+	Props: PropList,
+	PropsTable: PropList,
+	Steps,
 	Tab: MdxTab,
 	Tabs: MdxTabs,
 };
