@@ -1,14 +1,18 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { cache, createElement } from "react";
+import { cache, createElement, type ReactElement } from "react";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { Changelog } from "../changelog/changelog";
+import { AutoTypeTable, visibleFields } from "../components/auto-type-table";
+import { readType } from "../types";
+import { typeTableMarkdown } from "../types/markdown";
 import { changelogMarkdown, isLegacy, parseChangelog, type Release } from "../changelog/parse";
 import type { SearchEntry } from "../search";
 import { type Compiled, compileMdx } from "./compile";
+import { ContentError } from "./errors";
 import { type MarkdownOptions, mdxToMarkdown } from "./markdown";
 import { type ContentFolder, type ContentPage, scanContent } from "./scan";
 import {
@@ -28,6 +32,7 @@ export {
 	type Release,
 } from "../changelog/parse";
 export { ContentError } from "./errors";
+export { readType, type TypeField, type TypeSource, type TypeTable } from "../types";
 export {
 	builtInLowerings,
 	type JsxElement,
@@ -48,6 +53,13 @@ export type ChangelogOptions = {
 	migrations?: Record<string, string>;
 };
 
+export type TypesOptions = {
+	/** Default `from` for `<AutoTypeTable>`: a package, a module path or a `.json` file. */
+	from?: string;
+	/** Directory paths and packages resolve from; defaults to the working directory. */
+	cwd?: string;
+};
+
 export type SourceOptions = {
 	dir: string;
 	baseUrl?: string;
@@ -57,9 +69,13 @@ export type SourceOptions = {
 	 * `CHANGELOG.md` git-cliff writes, or the path with migration guide links.
 	 */
 	changelog?: string | ChangelogOptions;
+	/** Where `<AutoTypeTable>` reads types from when a table names no `from`. */
+	types?: TypesOptions;
 };
 
 export type Source = ReturnType<typeof createSource>;
+
+const hasTypes = (page: ContentPage) => /<AutoTypeTable\b/.test(page.body);
 
 function allPages(folder: ContentFolder): ContentPage[] {
 	return [...folder.pages, ...folder.folders.flatMap(allPages)];
@@ -70,6 +86,7 @@ export function createSource({
 	baseUrl = "/docs",
 	drafts = process.env.NODE_ENV !== "production",
 	changelog,
+	types,
 }: SourceOptions) {
 	const log = typeof changelog === "string" ? { file: changelog } : changelog;
 	const root = resolve(dir);
@@ -103,6 +120,17 @@ export function createSource({
 	}
 
 	const hasChangelog = (page: ContentPage) => Boolean(log) && /<Changelog\b/.test(page.body);
+
+	/** The table an `<AutoTypeTable>` on `page` asks for, read through its adapter. */
+	function typeTable(page: ContentPage, name: unknown, from: unknown) {
+		const source = typeof from === "string" ? from : types?.from;
+		if (typeof name !== "string" || !source)
+			throw new ContentError(
+				page.path,
+				"<AutoTypeTable> needs a name and a from, or createSource({ types: { from } }).",
+			);
+		return readType({ from: source, ...(types?.cwd ? { cwd: types.cwd } : {}) }, name);
+	}
 
 	const updated = cache((path: string): Date | undefined => {
 		try {
@@ -161,6 +189,24 @@ export function createSource({
 									unified().use(remarkParse).use(remarkGfm).parse(log).children,
 							}
 						: {}),
+					...(hasTypes(page)
+						? {
+								AutoTypeTable: (_element, { attr }) => {
+									const table = typeTable(page, attr("name"), attr("from"));
+									const only = attr("only");
+									const omit = attr("omit");
+									const fields = visibleFields(
+										table,
+										typeof only === "string" ? only : undefined,
+										typeof omit === "string" ? omit : undefined,
+									);
+									return unified()
+										.use(remarkParse)
+										.use(remarkGfm)
+										.parse(typeTableMarkdown(fields)).children;
+								},
+							}
+						: {}),
 					...options.components,
 				},
 				title: page.data.title,
@@ -171,29 +217,23 @@ export function createSource({
 		releases,
 		/**
 		 * Compiles the page. A page with `<Changelog />` gets the releases bound to it and
-		 * one table of contents entry per release, plus "Older releases" when `0.x` folds away.
+		 * one table of contents entry per release, plus "Older releases" when `0.x` folds away;
+		 * each `<AutoTypeTable>` gets the type it names, read from the code.
 		 */
 		async render(page: ContentPage): Promise<Compiled> {
 			const compiled = await render(page.path, page.body);
-			if (!hasChangelog(page)) return compiled;
-			const list = releases();
-			const migrations = log?.migrations ?? {};
-			const folded = list.some((release) => !isLegacy(release));
-			const shown = folded ? list.filter((release) => !isLegacy(release)) : list;
-			const Inner = compiled.Body;
-			const Body: Compiled["Body"] = (props) =>
-				createElement(Inner, {
-					...props,
-					components: {
-						...props.components,
-						Changelog: (extra: object) =>
-							createElement(Changelog, { releases: list, migrations, ...extra }),
-					},
-				});
-			return {
-				Body,
-				toc: [
-					...compiled.toc,
+			const bound: Record<string, (extra: Record<string, unknown>) => ReactElement> = {};
+			let toc = compiled.toc;
+
+			if (hasChangelog(page)) {
+				const list = releases();
+				const migrations = log?.migrations ?? {};
+				const folded = list.some((release) => !isLegacy(release));
+				const shown = folded ? list.filter((release) => !isLegacy(release)) : list;
+				bound.Changelog = (extra) =>
+					createElement(Changelog, { releases: list, migrations, ...extra });
+				toc = [
+					...toc,
 					...shown.map((release) => ({
 						id: release.id,
 						title: release.version,
@@ -202,8 +242,21 @@ export function createSource({
 					...(folded && shown.length < list.length
 						? [{ id: "older-releases", title: "Older releases", depth: 2 as const }]
 						: []),
-				],
-			};
+				];
+			}
+
+			if (hasTypes(page))
+				bound.AutoTypeTable = (extra) =>
+					createElement(AutoTypeTable, {
+						...extra,
+						table: typeTable(page, extra.name, extra.from),
+					});
+
+			if (!Object.keys(bound).length) return compiled;
+			const Inner = compiled.Body;
+			const Body: Compiled["Body"] = (props) =>
+				createElement(Inner, { ...props, components: { ...props.components, ...bound } });
+			return { Body, toc };
 		},
 		/**
 		 * Everything the search palette can find: every page, then every `##` and `###`

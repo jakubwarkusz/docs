@@ -166,6 +166,35 @@ URL prefix for generated docs routes.
 </Props>
 ```
 
+## AutoTypeTable
+
+Reads a props table from the code instead of the page, so it cannot drift from the types. It draws the same `<Props>` as above: types as written in the source, `@default`, `@deprecated` and `@since` tags, and the doc comment of each field. This one is `Registry` from this package:
+
+<AutoTypeTable name="Registry" from="@wrksz/docs" />
+
+```mdx
+<AutoTypeTable name="Registry" from="@wrksz/docs" />
+<AutoTypeTable name="ThemeProviderProps" from="@wrksz/themes" omit="children" />
+<AutoTypeTable name="Settings" from="api/python.json" />
+```
+
+<Props>
+<Prop name="name" type="string" required>
+The exported type, interface or component. For a component, the table lists the props of its first parameter.
+</Prop>
+<Prop name="from" type="string">
+A package (`@wrksz/themes`), a module path (`./src/types.ts`) or a `.json` file. Defaults to `createSource({ types: { from } })`.
+</Prop>
+<Prop name="only" type="string">
+Comma-separated fields to show, e.g. `"themes, storage"`.
+</Prop>
+<Prop name="omit" type="string">
+Comma-separated fields to leave out, e.g. `"children"`.
+</Prop>
+</Props>
+
+TypeScript is read with the checker of TypeScript 7 at build time, so the site needs `typescript` 7 or later among its dependencies. Other languages come in through a `.json` file in the same shape for every language: an array or a name-keyed object of `{ name, description?, fields: [{ name, type, default?, required, deprecated?, since?, description? }] }`, which a short script can make from `griffe dump` for Python, `rustdoc --output-format json` for Rust or `go doc` for Go.
+
 ## Cards
 
 Link cards for navigation and next-step grids.

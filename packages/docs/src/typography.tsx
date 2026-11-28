@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Children, type ComponentProps, isValidElement, type ReactNode } from "react";
 import { AgentPrompt } from "./components/agent-prompt";
+import { AutoTypeTable } from "./components/auto-type-table";
 import { Badge } from "./components/badge";
 import { Callout } from "./components/callout";
 import { Card, Cards } from "./components/cards";
@@ -274,6 +275,7 @@ function ChangelogSlot() {
 
 export const typography = {
 	Changelog: ChangelogSlot,
+	AutoTypeTable,
 	h1: Title,
 	h2: heading(2),
 	h3: heading(3),

@@ -85,6 +85,9 @@ URL prefix for generated page routes. Keep this aligned with `withDocs({ baseUrl
 <Prop name="drafts" type="boolean" default='process.env.NODE_ENV !== "production"'>
 Whether pages with `draft: true` in frontmatter are included. Shown in development and excluded from production builds by default.
 </Prop>
+<Prop name="types" type="{ from?: string; cwd?: string }">
+Where `<AutoTypeTable>` reads types from when a table names no `from`: a package, a module path or a `.json` file, resolved from `cwd` (the working directory by default).
+</Prop>
 <Prop name="changelog" type="string | { file: string; migrations?: Record<string, string> }">
 The project's `CHANGELOG.md` as git-cliff writes it, relative to the working directory, for pages that contain `<Changelog />`. Add `migrations` to link a release to its migration guide, e.g. `{ "2.0.0": "/docs/migration" }`.
 </Prop>

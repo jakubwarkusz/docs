@@ -135,6 +135,9 @@ importers:
       tailwindcss:
         specifier: ^4.0.0
         version: 4.3.5
+      typescript:
+        specifier: '>=7'
+        version: 7.0.2
       unified:
         specifier: ^11.0.5
         version: 11.0.5
