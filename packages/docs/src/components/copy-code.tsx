@@ -11,7 +11,8 @@ import { CheckIcon, CopyIcon } from "./icons";
  */
 function codeOf(frame: Element | null): string {
 	if (!frame) return "";
-	const block = frame.querySelector("[data-code-panel]:not([hidden])") ?? frame;
+	const block =
+		frame.querySelector("[data-code-panel]:not([hidden]):not([data-hidden])") ?? frame;
 	const lines = block.querySelectorAll(".line");
 	if (!lines.length) return block.querySelector("pre")?.textContent ?? "";
 	return Array.from(lines, (line) =>
