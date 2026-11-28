@@ -1,0 +1,274 @@
+---
+title: Components
+description: Built-in MDX components from @wrksz/docs/typography with live examples.
+---
+
+Passing `typography` to `<Body components={typography} />` makes every built-in component available in `.mdx` files without explicit imports.
+
+## Callout
+
+Highlight notes, tips, and warnings. By default only the icon carries the tone color; set `variant="tinted"` to tint the card surface too.
+
+<Callout type="info" title="Good to know">
+Callouts support **inline formatting**, `code`, and multiple paragraphs.
+</Callout>
+
+<Callout type="warning" variant="tinted" title="Server only">
+Call `createSource` and `siteMetadata` from Server Components.
+</Callout>
+
+```mdx
+<Callout type="info" title="Good to know">
+Callouts support **inline formatting**, `code`, and multiple paragraphs.
+</Callout>
+
+<Callout type="warning" variant="tinted" title="Server only">
+Call `createSource` and `siteMetadata` from Server Components.
+</Callout>
+```
+
+Available `type` values: `note` (default), `info`, `tip`, `warning`, `danger`.
+
+## Install
+
+Renders install commands for every package manager in the active registry. The reader's selected manager is persisted in `localStorage` and shared across all `<Install>` blocks and the home page.
+
+<Install package="@wrksz/docs" />
+
+```mdx
+<Install package="@wrksz/docs" />
+<Install package="vitest" dev />
+<Install package="ruff" registry="pypi" />
+```
+
+## CodeGroup
+
+Turns adjacent fenced code blocks into a single tabbed code frame. Each tab uses the fence's `title="..."` (falling back to the language name), and the copy button copies whichever tab is active.
+
+<CodeGroup>
+
+```ts title="src/site.ts"
+import { defineSite, npm } from "@wrksz/docs";
+
+export const site = defineSite({
+	name: "docs",
+	package: { name: "@wrksz/docs", registry: npm },
+	description: "A documentation engine for Next.js.",
+	url: "https://docs.wrksz.dev",
+	repo: { owner: "jakubwarkusz", name: "docs" },
+});
+```
+
+```ts title="src/source.ts"
+import { createSource } from "@wrksz/docs/source";
+
+export const source = createSource({ dir: "content/docs" });
+```
+
+</CodeGroup>
+
+````mdx
+<CodeGroup>
+
+```ts title="src/site.ts"
+...
+```
+
+```ts title="src/source.ts"
+...
+```
+
+</CodeGroup>
+````
+
+## Tabs
+
+General-purpose tabbed content for prose, code, or mixed blocks.
+
+<Tabs>
+<Tab title="npm">
+
+Use `npm` from `@wrksz/docs` for JavaScript and TypeScript packages.
+
+</Tab>
+<Tab title="PyPI">
+
+Use `pypi` from `@wrksz/docs` for Python packages (`uv`, `pip`, `poetry`, `pdm`).
+
+</Tab>
+</Tabs>
+
+```mdx
+<Tabs>
+<Tab title="npm">
+Use `npm` from `@wrksz/docs` for JavaScript and TypeScript packages.
+</Tab>
+<Tab title="PyPI">
+Use `pypi` from `@wrksz/docs` for Python packages.
+</Tab>
+</Tabs>
+```
+
+## Steps
+
+Numbers `###` headings into a vertical step-by-step guide.
+
+<Steps>
+
+### Create the source
+
+Point `createSource` at your `content/docs` folder.
+
+### Render the page
+
+Mount `DocsPage`, `PageHeader`, `Prose`, and `PageFooter` in `app/docs/[[...slug]]/page.tsx`.
+
+</Steps>
+
+```mdx
+<Steps>
+
+### Create the source
+
+Point `createSource` at your `content/docs` folder.
+
+### Render the page
+
+Mount `DocsPage`, `PageHeader`, `Prose`, and `PageFooter`.
+
+</Steps>
+```
+
+## Props
+
+Documents component props or configuration options with type, default value, and `required`, `deprecated`, or `since` badges.
+
+<Props>
+<Prop name="dir" type="string" required>
+Path to the MDX content directory.
+</Prop>
+<Prop name="baseUrl" type="string" default='"/docs"'>
+URL prefix for generated docs routes.
+</Prop>
+<Prop name="legacy" type="boolean" deprecated>
+Deprecated option example.
+</Prop>
+</Props>
+
+```mdx
+<Props>
+<Prop name="dir" type="string" required>
+Path to the MDX content directory.
+</Prop>
+<Prop name="baseUrl" type="string" default='"/docs"'>
+URL prefix for generated docs routes.
+</Prop>
+</Props>
+```
+
+## Cards
+
+Link cards for navigation and next-step grids.
+
+<Cards>
+<Card href="/docs/quickstart" title="Quickstart">Install `@wrksz/docs` and render your first page.</Card>
+<Card href="/docs/configuration" title="Configuration">Configure `defineSite`, `createSource`, and `withDocs`.</Card>
+</Cards>
+
+```mdx
+<Cards>
+<Card href="/docs/quickstart" title="Quickstart">Install `@wrksz/docs` and render your first page.</Card>
+<Card href="/docs/configuration" title="Configuration">Configure `defineSite`, `createSource`, and `withDocs`.</Card>
+</Cards>
+```
+
+## Details
+
+A native `<details>` disclosure for collapsible notes. Works without JavaScript and expands automatically on browser find-in-page.
+
+<Details title="How does search indexing work?">
+`DocsRoot` receives the page list from `source.pages()` on the server and passes it to the `@wrksz/cue` command palette, so search works instantly on the client without an external index.
+</Details>
+
+```mdx
+<Details title="How does search indexing work?">
+`DocsRoot` receives the page list from `source.pages()` on the server.
+</Details>
+```
+
+## Do, Dont, and Pairs
+
+Contrast recommended and discouraged patterns with `<Do>` / `<Dont>` blocks or compact `<Pairs>` rows.
+
+<Do caption="Calling createSource in a Server Component">
+
+```tsx title="src/app/docs/layout.tsx"
+import { DocsLayout } from "@wrksz/docs/docs";
+import { source } from "../../source";
+
+export default function Layout({ children }: LayoutProps<"/docs">) {
+	return <DocsLayout source={source}>{children}</DocsLayout>;
+}
+```
+
+</Do>
+
+<Dont caption="Importing createSource from a client module">
+
+```tsx title="src/components/nav.tsx"
+"use client";
+import { source } from "../source";
+```
+
+</Dont>
+
+<Pairs>
+<Pair label="Leaving baseUrl out of sync between createSource and withDocs">Use the same `baseUrl` in both places so `.md` rewrites match.</Pair>
+</Pairs>
+
+## Badge
+
+Inline status or version label with `neutral` (default), `info`, `success`, `warning`, or `danger` tones.
+
+Added in <Badge>v0.1</Badge>, status <Badge tone="info">new</Badge>, <Badge tone="success">stable</Badge>, <Badge tone="warning">beta</Badge>, or <Badge tone="danger">breaking</Badge>.
+
+```mdx
+Added in <Badge>v0.1</Badge>, <Badge tone="warning">beta</Badge>, or <Badge tone="danger">breaking</Badge>.
+```
+
+## Image
+
+Theme-aware images with an optional caption and a built-in full-screen zoom viewer (`+`, `-`, `0`, or click to zoom). Standard Markdown images (`![alt](src)`) use the same component automatically.
+
+<Image src="/hero/page-light.svg" dark="/hero/page-dark.svg" alt="A docs page with a sidebar and table of contents" caption="Light and dark images swap via CSS on the first paint." />
+
+```mdx
+<Image
+	src="/hero/page-light.svg"
+	dark="/hero/page-dark.svg"
+	alt="A docs page with a sidebar and table of contents"
+	caption="Light and dark images swap via CSS on the first paint."
+/>
+```
+
+## AgentPrompt
+
+Provides a copyable prompt and one-click deep links into configured AI agents. Write the prompt inside a fenced code block; `{origin}`, `{page}`, `{llms}`, and `{llms-full}` are expanded automatically.
+
+<AgentPrompt title="Ask an agent about components" agents={["claude", "chatgpt"]}>
+Open this page's Markdown directly in a chat.
+
+```text
+Read {page} and show me how to build a guide page using Steps, CodeGroup, and Callout.
+```
+</AgentPrompt>
+
+````mdx
+<AgentPrompt title="Ask an agent about components" agents={["claude", "chatgpt"]}>
+Open this page's Markdown directly in a chat.
+
+```text
+Read {page} and show me how to build a guide page using Steps, CodeGroup, and Callout.
+```
+</AgentPrompt>
+````

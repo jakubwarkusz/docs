@@ -1,0 +1,220 @@
+---
+title: Quickstart
+description: Install @wrksz/docs and render your first MDX page in a Next.js App Router app.
+---
+
+This guide sets up `@wrksz/docs` in an existing Next.js 16+ App Router project with Tailwind CSS v4.
+
+<AgentPrompt title="Set up @wrksz/docs with an AI agent">
+Hand this page to Claude Code, Codex, or any coding agent working in your repository.
+
+```text
+Set up @wrksz/docs in this Next.js project by following {page}.
+
+Check the existing Next.js, React, and Tailwind versions first, match the repository's directory layout (src/ or root app/), add the docs routes and a starter index.mdx page, then type-check and build the app.
+```
+</AgentPrompt>
+
+## Manual setup
+
+<Steps>
+
+### Install the package
+
+<Install package="@wrksz/docs" />
+
+### Configure Next.js and styles
+
+Wrap your Next.js config with `withDocs` so `@wrksz/docs` is transpiled and the agent Markdown rewrites are registered, then import the package stylesheet in your global CSS.
+
+<CodeGroup>
+
+```ts title="next.config.ts"
+import { withDocs } from "@wrksz/docs/next";
+
+export default withDocs({ reactStrictMode: true });
+```
+
+```css title="src/app/global.css"
+@import "tailwindcss";
+@import "@wrksz/docs/styles.css";
+```
+
+</CodeGroup>
+
+### Define the site and content source
+
+Create a site definition for navigation, metadata, and package registry lookups, and a source loader pointing at your MDX folder.
+
+<CodeGroup>
+
+```ts title="src/site.ts"
+import { defineSite, npm } from "@wrksz/docs";
+
+export const site = defineSite({
+	name: "my-lib",
+	package: { name: "my-lib", registry: npm },
+	description: "Documentation for my-lib.",
+	url: "https://my-lib.dev",
+	repo: { owner: "acme", name: "my-lib" },
+});
+```
+
+```ts title="src/source.ts"
+import { createSource } from "@wrksz/docs/source";
+
+export const source = createSource({ dir: "content/docs" });
+```
+
+</CodeGroup>
+
+### Wrap the root layout
+
+Load the bundled font variables on `<html>` and wrap the app in `DocsRoot`. Passing the page list wires up the `Cmd+K` search palette across the whole site.
+
+```tsx title="src/app/layout.tsx"
+import { fontVariables } from "@wrksz/docs/fonts";
+import { DocsRoot } from "@wrksz/docs/root";
+import { siteMetadata } from "@wrksz/docs/seo";
+import type { Metadata } from "next";
+import "./global.css";
+import { site } from "../site";
+import { source } from "../source";
+
+export const metadata: Metadata = siteMetadata(site);
+
+export default function Layout({ children }: LayoutProps<"/">) {
+	return (
+		<html lang="en" className={fontVariables} suppressHydrationWarning>
+			<body className="flex min-h-dvh flex-col antialiased">
+				<DocsRoot
+					site={site}
+					pages={source
+						.pages()
+						.map((page) => ({ url: page.url, title: page.data.title }))}
+				>
+					{children}
+				</DocsRoot>
+			</body>
+		</html>
+	);
+}
+```
+
+### Add the docs layout and catch-all page
+
+Mount `DocsLayout` under `/docs` for the sidebar shell, and render each MDX page inside `DocsPage` with `PageHeader`, `Prose`, and `PageFooter`.
+
+<CodeGroup>
+
+```tsx title="src/app/docs/layout.tsx"
+import { DocsLayout } from "@wrksz/docs/docs";
+import { source } from "../../source";
+
+export default function Layout({ children }: LayoutProps<"/docs">) {
+	return <DocsLayout source={source}>{children}</DocsLayout>;
+}
+```
+
+```tsx title="src/app/docs/[[...slug]]/page.tsx"
+import { DocsPage, PageFooter, PageHeader } from "@wrksz/docs/docs";
+import { pageMetadata } from "@wrksz/docs/seo";
+import { Prose, typography } from "@wrksz/docs/typography";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { site } from "../../../site";
+import { source } from "../../../source";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+	return source.params();
+}
+
+export async function generateMetadata(
+	props: PageProps<"/docs/[[...slug]]">,
+): Promise<Metadata> {
+	const page = source.page((await props.params).slug);
+	if (!page) notFound();
+	return pageMetadata(site, source, page);
+}
+
+export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
+	const page = source.page((await props.params).slug);
+	if (!page) notFound();
+	const { Body, toc } = await source.render(page);
+
+	return (
+		<DocsPage toc={page.data.toc === false ? [] : toc}>
+			<PageHeader source={source} page={page} />
+			<Prose className="mt-10">
+				<Body components={typography} />
+			</Prose>
+			<PageFooter source={source} page={page} />
+		</DocsPage>
+	);
+}
+```
+
+</CodeGroup>
+
+### Write your first page
+
+Add an `index.mdx` file in `content/docs` and start your dev server. Visit `/docs` to see the page, sidebar, and table of contents.
+
+```mdx title="content/docs/index.mdx"
+---
+title: Introduction
+description: Welcome to the documentation.
+---
+
+## Getting started
+
+Edit `content/docs/index.mdx` to update this page.
+```
+
+</Steps>
+
+## Optional: SEO and Markdown for agents
+
+Add three small route files to expose `/llms.txt`, `/llms-full.txt`, per-page `/docs/*.md` responses, `sitemap.xml`, and `robots.txt`. `withDocs` already configures the rewrites for the Markdown endpoints.
+
+<CodeGroup>
+
+```ts title="src/app/llms.mdx/[[...path]]/route.ts"
+import { createLlmsRoute } from "@wrksz/docs/llms";
+import { site } from "../../../site";
+import { source } from "../../../source";
+
+export const { GET, generateStaticParams } = createLlmsRoute(site, source);
+```
+
+```ts title="src/app/sitemap.ts"
+import { createSitemap } from "@wrksz/docs/seo";
+import type { MetadataRoute } from "next";
+import { site } from "../site";
+import { source } from "../source";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+	return createSitemap(site, source);
+}
+```
+
+```ts title="src/app/robots.ts"
+import { createRobots } from "@wrksz/docs/seo";
+import type { MetadataRoute } from "next";
+import { site } from "../site";
+
+export default function robots(): MetadataRoute.Robots {
+	return createRobots(site);
+}
+```
+
+</CodeGroup>
+
+## Next steps
+
+<Cards>
+<Card href="/docs/configuration" title="Configuration">Configure `defineSite`, `createSource`, `withDocs`, registries, and AI agents.</Card>
+<Card href="/docs/guides/content" title="Writing content">Frontmatter fields, folder groups, and `meta.json` ordering.</Card>
+</Cards>

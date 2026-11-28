@@ -1,12 +1,46 @@
 ---
 title: Introduction
-description: What @wrksz/docs is and how a project uses it.
+description: A documentation engine for Next.js. MDX pages, a sidebar tree, search on cue, SEO, and Markdown for agents.
 ---
 
-## What it does
+`@wrksz/docs` turns a folder of `.mdx` and `.md` files into a documentation site for a Next.js App Router app. It ships the content loader, page layouts, writing components, search palette, SEO helpers, and Markdown output for AI agents in one package.
 
-`@wrksz/docs` turns a folder of MDX files into a documentation site for a Next.js app.
+There is no hidden codegen step or custom bundler. `createSource` reads your content directory directly, and every route in your app stays a regular Next.js Server Component ready for static generation.
 
-## How pages are ordered
+## What is included
 
-Each folder can hold a `meta.json` that lists its pages. Pages it does not list follow in alphabetical order.
+- **MDX and content (`@wrksz/docs/source`)**: folder scanning, validated frontmatter, `meta.json` ordering and section headers, automatic table of contents, and syntax highlighting via `@pierre/highlights` with file titles, line highlights, and diffs.
+- **Layout and navigation (`@wrksz/docs/docs`, `@wrksz/docs/home`)**: `DocsLayout`, `DocsPage`, `PageHeader` (breadcrumbs, status indicators, page actions), `PageFooter`, sticky `TableOfContents` with a mobile `TocBar`, plus landing page primitives (`HomeLayout`, `Hero`, `Features`, `Footer`).
+- **Writing components (`@wrksz/docs/typography`)**: `Callout`, `Steps`, `Tabs`, `CodeGroup`, `Install`, `Props`, `Cards`, `Details`, `Do` / `Dont`, `Table`, `Badge`, theme-aware `Image`, and `AgentPrompt`.
+- **Search and theming**: built-in `Cmd+K` / `Ctrl+K` command palette powered by `@wrksz/cue` and flash-free light/dark/system theming powered by `@wrksz/themes`.
+- **AI-ready output (`@wrksz/docs/llms`)**: helpers for `llms.txt`, `llms-full.txt`, and `.md` routes for every page, alongside `CopyMarkdownAction` and `OpenPageMenu`.
+- **SEO and registries (`@wrksz/docs/seo`, `@wrksz/docs`)**: `siteMetadata`, `pageMetadata`, `sitemap`, `robots`, JSON-LD, plus automatic latest-version and download counts from npm and PyPI.
+
+## Package entry points
+
+| Entry point | Purpose |
+| --- | --- |
+| `@wrksz/docs` | `defineSite`, registry definitions (`npm`, `pypi`, `defineRegistry`), and agent helpers. |
+| `@wrksz/docs/root` | `DocsRoot` provider wiring theme, search palette, site context, and registry metadata. |
+| `@wrksz/docs/docs` | Documentation shell, sidebar, `DocsPage`, `PageHeader`, `PageFooter`, TOC, and page actions. |
+| `@wrksz/docs/home` | Landing page layout, hero, install bar, feature grid, and footer. |
+| `@wrksz/docs/source` | `createSource` loader, MDX compiler, frontmatter parser, page tree, and TOC extraction. |
+| `@wrksz/docs/typography` | `Prose`, `typography` MDX component map, and all built-in documentation components. |
+| `@wrksz/docs/seo` | Next.js metadata builders, sitemap, robots, and JSON-LD helpers. |
+| `@wrksz/docs/llms` | `llms.txt`, `llms-full.txt`, and per-page Markdown response builders. |
+| `@wrksz/docs/next` | `withDocs` Next.js config wrapper. |
+| `@wrksz/docs/fonts` | Bundled Inter and Ioskeley Mono font variables. |
+| `@wrksz/docs/styles.css` | Base theme tokens, prose rules, and component styles for Tailwind CSS v4. |
+
+## Requirements
+
+- **Next.js** `>=16` (App Router)
+- **React** `19`
+- **Tailwind CSS** `v4`
+
+## Next steps
+
+<Cards>
+<Card href="/docs/quickstart" title="Quickstart">Install `@wrksz/docs` and render your first page in a Next.js app.</Card>
+<Card href="/docs/guides/content" title="Writing content">Frontmatter fields, folder groups, and `meta.json` ordering.</Card>
+</Cards>

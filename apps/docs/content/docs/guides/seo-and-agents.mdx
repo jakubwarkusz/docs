@@ -1,0 +1,118 @@
+---
+title: SEO and agents
+description: Metadata, sitemaps, robots.txt, JSON-LD, llms.txt, and per-page Markdown endpoints.
+---
+
+`@wrksz/docs` ships two dedicated entry points for discoverability: `@wrksz/docs/seo` for search engines and social cards, and `@wrksz/docs/llms` for AI agents.
+
+## Metadata (`@wrksz/docs/seo`)
+
+Use `siteMetadata` in your root layout and `pageMetadata` inside `generateMetadata` on your catch-all docs route.
+
+<CodeGroup>
+
+```tsx title="src/app/layout.tsx"
+import { siteMetadata } from "@wrksz/docs/seo";
+import type { Metadata } from "next";
+import { site } from "../site";
+
+export const metadata: Metadata = siteMetadata(site);
+```
+
+```tsx title="src/app/docs/[[...slug]]/page.tsx"
+import { pageMetadata } from "@wrksz/docs/seo";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { site } from "../../../site";
+import { source } from "../../../source";
+
+export async function generateMetadata(
+	props: PageProps<"/docs/[[...slug]]">,
+): Promise<Metadata> {
+	const page = source.page((await props.params).slug);
+	if (!page) notFound();
+	return pageMetadata(site, source, page, {
+		ogImage: (entry) => `/og${entry.url}.png`,
+	});
+}
+```
+
+</CodeGroup>
+
+`pageMetadata` automatically sets:
+
+- canonical URL resolved against `site.url`
+- Open Graph `article` metadata and `modifiedTime` from `source.updated(page)`
+- `keywords` from frontmatter
+- `robots: { index: false, follow: false }` whenever a page has `hidden: true` or `draft: true`
+
+## Sitemap and robots.txt
+
+Wire `createSitemap` and `createRobots` directly into Next.js metadata routes. Hidden and draft pages are excluded from `sitemap.xml` automatically.
+
+<CodeGroup>
+
+```ts title="src/app/sitemap.ts"
+import { createSitemap } from "@wrksz/docs/seo";
+import type { MetadataRoute } from "next";
+import { site } from "../site";
+import { source } from "../source";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+	return createSitemap(site, source);
+}
+```
+
+```ts title="src/app/robots.ts"
+import { createRobots } from "@wrksz/docs/seo";
+import type { MetadataRoute } from "next";
+import { site } from "../site";
+
+export default function robots(): MetadataRoute.Robots {
+	return createRobots(site);
+}
+```
+
+</CodeGroup>
+
+## Structured data (JSON-LD)
+
+`@wrksz/docs/seo` also exports `siteJsonLd` (`WebSite` + `SoftwareSourceCode`), `pageJsonLd` (`TechArticle` + `BreadcrumbList`), and `serializeJsonLd` (escapes `<` so JSON cannot break out of a `<script>` tag).
+
+```tsx title="src/app/docs/[[...slug]]/page.tsx"
+import { pageJsonLd, serializeJsonLd } from "@wrksz/docs/seo";
+
+const jsonLd = serializeJsonLd(pageJsonLd(site, source, page));
+
+<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />;
+```
+
+## Markdown for agents (`@wrksz/docs/llms`)
+
+Mount `createLlmsRoute` once at `src/app/llms.mdx/[[...path]]/route.ts`. Combined with `withDocs` in `next.config.ts`, every response is statically generated at build time and served with `Content-Type: text/markdown; charset=utf-8`.
+
+```ts title="src/app/llms.mdx/[[...path]]/route.ts"
+import { createLlmsRoute } from "@wrksz/docs/llms";
+import { site } from "../../../site";
+import { source } from "../../../source";
+
+export const { GET, generateStaticParams } = createLlmsRoute(site, source);
+```
+
+This exposes three public endpoints:
+
+| URL | Contents |
+| --- | --- |
+| `/llms.txt` | Site title, description, and sidebar-ordered index linking to every page's `.md` URL. |
+| `/llms-full.txt` | All documentation pages concatenated in sidebar order for single-shot context loading. |
+| `/docs.md`, `/docs/<slug>.md` | Individual page lowered from MDX into clean Markdown (custom components like `<Install>`, `<Callout>`, `<Tabs>`, and `<Props>` are converted to plain Markdown). |
+
+<Callout type="tip">
+When `createSource({ baseUrl })` uses a prefix other than `/docs`, pass the same `baseUrl` to `withDocs(config, { baseUrl })` so the `.md` rewrites stay aligned.
+</Callout>
+
+## Page actions and prompts
+
+- `CopyMarkdownAction` and `OpenPageMenu` in `PageHeader` read the same `.md` URLs automatically.
+- `<AgentPrompt>` expands `{origin}`, `{page}`, `{llms}`, and `{llms-full}` inside fenced prompt blocks using `site.url` and the current route.
+- You can customize which agents appear globally via `defineSite({ agents, openIn })` or per prompt with `<AgentPrompt agents={[...]}>`.

@@ -1,0 +1,173 @@
+---
+title: Configuration
+description: Configure defineSite, createSource, withDocs, package registries, and AI agents.
+---
+
+`@wrksz/docs` is configured through three small modules: `defineSite` for project metadata, `createSource` for your MDX directory, and `withDocs` in `next.config.ts`.
+
+## Site (`defineSite`)
+
+`defineSite` describes your project once and shares it with layouts, metadata builders, registry fetches, and agent links.
+
+```ts title="src/site.ts"
+import { defineSite, npm } from "@wrksz/docs";
+
+export const site = defineSite({
+	name: "docs",
+	package: { name: "@wrksz/docs", registry: npm },
+	description: "A documentation engine for Next.js.",
+	url: "https://docs.wrksz.dev",
+	repo: {
+		owner: "jakubwarkusz",
+		name: "docs",
+		branch: "main",
+		docsDir: "apps/docs/content/docs",
+	},
+});
+```
+
+<Props>
+<Prop name="name" type="string" required>
+Short product or library name shown in the header, sidebar brand, and page titles.
+</Prop>
+<Prop name="package" type="{ name: string; registry: Registry }" required>
+Package name and registry used for `<Install>`, the hero install bar, download stats, and automatic latest-version lookups.
+</Prop>
+<Prop name="description" type="string" required>
+Default site description used in metadata, `llms.txt`, and JSON-LD.
+</Prop>
+<Prop name="url" type="string" required>
+Canonical origin of the deployed docs site, e.g. `https://docs.wrksz.dev`.
+</Prop>
+<Prop name="repo" type="{ owner: string; name: string; branch?: string; docsDir?: string }" required>
+GitHub repository used for header/sidebar links and `EditPageAction`. `branch` defaults to `"main"` and `docsDir` defaults to `"apps/docs/content/docs"`.
+</Prop>
+<Prop name="version" type="string | false">
+Version badge shown next to the site name. When omitted, `DocsRoot` fetches the latest version from `package.registry.latest` on the server (cached for 1 hour). Pass a string to pin it, or `false` to hide it.
+</Prop>
+<Prop name="nav" type="SiteLink[]">
+Extra links shown in the home page header.
+</Prop>
+<Prop name="footer" type="{ label: string; links: SiteLink[] }[]">
+Columns of links rendered in the home page `Footer`.
+</Prop>
+<Prop name="agents" type="(string | Agent)[]" default='["claude-code", "codex", "cursor"]'>
+Default agents offered by `<AgentPrompt>`, by built-in id or `defineAgent` object.
+</Prop>
+<Prop name="openIn" type="(string | Agent)[]" default='["chatgpt", "claude", "grok", "cursor"]'>
+Targets listed in `OpenPageMenu` after "View as Markdown".
+</Prop>
+</Props>
+
+## Content source (`createSource`)
+
+`createSource` scans a folder of `.mdx` and `.md` files and exposes `pages()`, `page()`, `tree()`, `breadcrumbs()`, `neighbours()`, `params()`, `render()`, `markdown()`, and `updated()`.
+
+```ts title="src/source.ts"
+import { createSource } from "@wrksz/docs/source";
+
+export const source = createSource({
+	dir: "content/docs",
+	baseUrl: "/docs",
+});
+```
+
+<Props>
+<Prop name="dir" type="string" required>
+Path to the content directory, resolved relative to the current working directory.
+</Prop>
+<Prop name="baseUrl" type="string" default='"/docs"'>
+URL prefix for generated page routes. Keep this aligned with `withDocs({ baseUrl })`.
+</Prop>
+<Prop name="drafts" type="boolean" default='process.env.NODE_ENV !== "production"'>
+Whether pages with `draft: true` in frontmatter are included. Shown in development and excluded from production builds by default.
+</Prop>
+</Props>
+
+<Callout type="info">
+In development, `createSource` re-reads the content folder on each request so edits appear immediately. In production, the scanned tree is cached in memory. When a page omits `updated` in frontmatter, `source.updated(page)` falls back to its latest git commit date.
+</Callout>
+
+## Next.js config (`withDocs`)
+
+`withDocs` adds `@wrksz/docs` to `transpilePackages` and registers URL rewrites so `/llms.txt`, `/llms-full.txt`, `/docs.md`, and `/docs/<page>.md` resolve to your `createLlmsRoute` handler.
+
+```ts title="next.config.ts"
+import { withDocs } from "@wrksz/docs/next";
+
+export default withDocs(
+	{ reactStrictMode: true },
+	{ baseUrl: "/docs", route: "/llms.mdx" },
+);
+```
+
+<Props>
+<Prop name="baseUrl" type="string" default='"/docs"'>
+Docs URL prefix rewritten to the Markdown route. Must match `createSource({ baseUrl })`.
+</Prop>
+<Prop name="route" type="string" default='"/llms.mdx"'>
+App Router path where `createLlmsRoute` is mounted, e.g. `src/app/llms.mdx/[[...path]]/route.ts`.
+</Prop>
+</Props>
+
+## Package registries
+
+Two registries ship out of the box from `@wrksz/docs`:
+
+- `npm`: `bun`, `npm`, `pnpm` (default), `yarn`, with npmjs downloads and latest-version lookups.
+- `pypi`: `uv` (default), `pip`, `poetry`, `pdm`, with pypistats downloads and PyPI latest-version lookups.
+
+Use `defineRegistry` to support another ecosystem. Command and URL templates replace `{name}` with the package name, and `downloads.path` / `latest.path` read dotted keys from JSON responses.
+
+```ts title="src/site.ts"
+import { defineRegistry, defineSite } from "@wrksz/docs";
+
+const cargo = defineRegistry({
+	id: "cargo",
+	label: "crates.io",
+	url: "https://crates.io/crates/{name}",
+	managers: [{ name: "cargo", install: "cargo add {name}", dev: "cargo add --dev {name}" }],
+	latest: { url: "https://crates.io/api/v1/crates/{name}", path: "crate.max_version" },
+});
+
+export const site = defineSite({
+	name: "my-crate",
+	package: { name: "my-crate", registry: cargo },
+	description: "A Rust crate.",
+	url: "https://my-crate.dev",
+	repo: { owner: "acme", name: "my-crate" },
+});
+```
+
+## AI agents
+
+Built-in agent ids are `claude-code`, `codex`, `cursor`, `claude`, `chatgpt`, and `grok`. Pass any subset to `defineSite({ agents, openIn })`, or register a custom target with `defineAgent` using `{prompt}` where the URL-encoded prompt should go.
+
+```ts title="src/site.ts"
+import { defineAgent, defineSite, npm } from "@wrksz/docs";
+
+const perplexity = defineAgent({
+	id: "perplexity",
+	label: "Perplexity",
+	url: "https://www.perplexity.ai/search?q={prompt}",
+});
+
+export const site = defineSite({
+	name: "my-lib",
+	package: { name: "my-lib", registry: npm },
+	description: "Documentation for my-lib.",
+	url: "https://my-lib.dev",
+	repo: { owner: "acme", name: "my-lib" },
+	agents: ["claude-code", "codex", "cursor"],
+	openIn: ["chatgpt", "claude", perplexity],
+});
+```
+
+Inside `<AgentPrompt>`, the placeholders `{origin}`, `{page}`, `{llms}`, and `{llms-full}` are replaced automatically using `site.url` and the current page's Markdown URL.
+
+## Next steps
+
+<Cards>
+<Card href="/docs/guides/content" title="Writing content">Frontmatter fields, folder groups, and `meta.json` ordering.</Card>
+<Card href="/docs/quickstart" title="Quickstart">Step-by-step Next.js App Router setup.</Card>
+</Cards>

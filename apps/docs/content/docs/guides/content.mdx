@@ -1,24 +1,133 @@
 ---
 title: Writing content
-description: Frontmatter fields and how files become pages.
-status: new
+description: Files, frontmatter validation, meta.json ordering, folders, and code block annotations.
 ---
+
+Every `.mdx` and `.md` file inside your content directory becomes a page. Files and folders whose names start with `.` or `_` are ignored.
+
+## Files and URLs
+
+File paths map directly to URLs under `baseUrl` (default `/docs`), and `index.mdx` becomes the page for its folder:
+
+| File | URL |
+| --- | --- |
+| `content/docs/index.mdx` | `/docs` |
+| `content/docs/quickstart.mdx` | `/docs/quickstart` |
+| `content/docs/guides/index.mdx` | `/docs/guides` |
+| `content/docs/guides/content.mdx` | `/docs/guides/content` |
 
 ## Frontmatter
 
-| Field | Type |
-| --- | --- |
-| `title` | string, required |
-| `description` | string |
-| `navTitle` | string |
-| `external` | URL |
-| `status` | `new`, `beta` or `deprecated` |
-| `hidden` | boolean |
-| `draft` | boolean |
-| `toc` | boolean |
-| `keywords` | list of strings |
-| `updated` | date |
+Frontmatter is parsed as YAML and validated against a strict schema. Unknown keys throw a `ContentError` at build time (with typo suggestions for close matches).
+
+```mdx title="content/docs/guides/content.mdx"
+---
+title: Writing content
+description: Files, frontmatter validation, and meta.json ordering.
+navTitle: Content
+status: new
+keywords: [mdx, frontmatter, sidebar]
+updated: 2026-11-28
+---
+```
+
+<Props>
+<Prop name="title" type="string" required>
+Page heading (`<h1>`), metadata title, search title, and default sidebar label.
+</Prop>
+<Prop name="description" type="string">
+Lead paragraph under the title, `<meta name="description">`, and `llms.txt` summary.
+</Prop>
+<Prop name="navTitle" type="string">
+Shorter label used in the sidebar and breadcrumbs instead of `title`.
+</Prop>
+<Prop name="external" type="string">
+Absolute `http(s)://` URL. Turns the entry into an external link in the sidebar and skips generating a local page route.
+</Prop>
+<Prop name="status" type='"new" | "beta" | "deprecated"'>
+Shows a status badge with an icon next to the page title and a compact icon indicator in the sidebar.
+</Prop>
+<Prop name="hidden" type="boolean">
+Hides the page from the sidebar tree while keeping its route accessible directly.
+</Prop>
+<Prop name="draft" type="boolean">
+Excludes the page in production builds while keeping it visible in development (configurable via `createSource({ drafts })`).
+</Prop>
+<Prop name="toc" type="boolean" default="true">
+Set to `false` to hide the table of contents column and mobile bar on that page.
+</Prop>
+<Prop name="keywords" type="string[]">
+Extra keywords included in page metadata.
+</Prop>
+<Prop name="updated" type="Date">
+Last-updated date (e.g. `2026-11-28`). Overrides the automatic git commit date returned by `source.updated(page)`.
+</Prop>
+</Props>
+
+## Ordering with `meta.json`
+
+Any folder can contain a `meta.json` file with two optional fields: `title` (folder label in the sidebar) and `pages` (display order).
+
+```json title="content/docs/meta.json"
+{
+	"title": "Guides",
+	"pages": ["index", "quickstart", "configuration", "# Reference", "guides"]
+}
+```
+
+- List file or folder names without extensions (`quickstart`, not `quickstart.mdx`).
+- Prefix an entry with `# ` to insert a sidebar section heading (e.g. `"# Reference"`). Section headings also appear in breadcrumbs.
+- Pages or folders not listed in `pages` are appended in alphabetical order (`index` first).
+- Listing a name that does not match a sibling `.mdx`, `.md`, or folder throws a `ContentError`.
 
 ## Folders
 
-A folder becomes a group in the sidebar. Its `index.mdx` is the group's own page.
+A subfolder becomes a collapsible group in the sidebar. Its label is resolved in order:
+
+1. `title` in the folder's `meta.json`
+2. `navTitle` or `title` in the folder's `index.mdx`
+3. The folder name on disk
+
+When a folder has an `index.mdx`, clicking the folder row navigates to that page. Without an `index.mdx`, the folder renders as a non-clickable group heading.
+
+## Code blocks
+
+Fenced code blocks are highlighted at build time with `@pierre/highlights` for both light and dark themes at once.
+
+### Titles and line highlights
+
+Pass `title="..."` and a 1-based line range `{1,3-5}` on the opening fence:
+
+````mdx
+```ts title="src/source.ts" {3}
+import { createSource } from "@wrksz/docs/source";
+
+export const source = createSource({ dir: "content/docs" });
+```
+````
+
+Which renders as:
+
+```ts title="src/source.ts" {3}
+import { createSource } from "@wrksz/docs/source";
+
+export const source = createSource({ dir: "content/docs" });
+```
+
+### Diffs and inline highlights
+
+Add `[!code ++]`, `[!code --]`, or `[!code highlight]` (alias `[!code hl]`) inside a trailing comment (`//`, `#`, `--`, `/* ... */`, `{/* ... */}`, or `<!-- ... -->`). The comment is stripped from the rendered output, and lines marked with `[!code --]` are excluded when the reader clicks copy.
+
+```ts title="src/source.ts"
+import { createSource } from "@wrksz/docs/source";
+
+export const source = createSource({ dir: "docs" }); // [!code --]
+export const source = createSource({ dir: "content/docs" }); // [!code ++]
+```
+
+## Next steps
+
+<Cards>
+<Card href="/docs/configuration" title="Configuration">Configure `defineSite`, `createSource`, `withDocs`, registries, and AI agents.</Card>
+<Card href="/docs/quickstart" title="Quickstart">Set up `@wrksz/docs` in a Next.js App Router project.</Card>
+</Cards>
