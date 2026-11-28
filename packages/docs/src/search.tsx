@@ -4,7 +4,18 @@ import { Cue } from "@wrksz/cue";
 import { useRouter } from "next/navigation";
 import { createContext, type ReactNode, use, useMemo, useState } from "react";
 
-export type SearchPage = { url: string; title: string };
+/**
+ * One result in the search palette: a page, or a section of one (`page` names the page it
+ * sits on, and `url` carries the heading's anchor). Build the list with `source.search()`.
+ */
+export type SearchEntry = {
+	url: string;
+	title: string;
+	/** Title of the page a section belongs to; left out for pages. */
+	page?: string;
+	/** The page's description, shown under page results. */
+	description?: string;
+};
 
 type SearchState = { open: boolean; setOpen: (open: boolean) => void };
 
@@ -16,29 +27,61 @@ export function useSearch(): SearchState {
 	return state;
 }
 
-export function SearchProvider({ pages, children }: { pages: SearchPage[]; children: ReactNode }) {
+/**
+ * The search palette. Pages are listed straight away; sections join once the reader types,
+ * each with its page's name beside it, so a query like "install" lands on the heading itself.
+ */
+export function SearchProvider({ pages, children }: { pages: SearchEntry[]; children: ReactNode }) {
 	const router = useRouter();
 	const [open, setOpen] = useState(false);
+	const [query, setQuery] = useState("");
 	const state = useMemo(() => ({ open, setOpen }), [open]);
+	const docs = pages.filter((entry) => !entry.page);
+	const sections = pages.filter((entry) => entry.page);
 
 	return (
 		<SearchContext value={state}>
 			{children}
-			<Cue.Dialog open={open} onOpenChange={setOpen} label="Search the docs" mobileSheet>
+			<Cue.Dialog
+				open={open}
+				onOpenChange={setOpen}
+				query={query}
+				onQueryChange={setQuery}
+				label="Search the docs"
+				mobileSheet
+			>
 				<Cue.Input placeholder="Search the docs" />
-				<Cue.List label="Pages">
+				<Cue.List label="Results">
 					<Cue.Group id="pages" heading="Pages">
-						{pages.map((page) => (
+						{docs.map((entry) => (
 							<Cue.Item
-								key={page.url}
-								id={page.url}
-								label={page.title}
-								onSelect={() => router.push(page.url)}
+								key={entry.url}
+								id={entry.url}
+								label={entry.title}
+								onSelect={() => router.push(entry.url)}
 							>
 								<Cue.Highlight />
 							</Cue.Item>
 						))}
 					</Cue.Group>
+					{query.trim() ? (
+						<Cue.Group id="sections" heading="Sections">
+							{sections.map((entry) => (
+								<Cue.Item
+									key={entry.url}
+									id={entry.url}
+									label={entry.title}
+									keywords={entry.page ? [entry.page] : undefined}
+									onSelect={() => router.push(entry.url)}
+								>
+									<Cue.Highlight />
+									<span className="shrink-0 truncate text-xs text-fd-muted-foreground">
+										{entry.page}
+									</span>
+								</Cue.Item>
+							))}
+						</Cue.Group>
+					) : null}
 					<Cue.Empty>Nothing matches that.</Cue.Empty>
 				</Cue.List>
 			</Cue.Dialog>

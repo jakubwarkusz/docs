@@ -187,12 +187,12 @@ Link cards for navigation and next-step grids.
 A native `<details>` disclosure for collapsible notes. Works without JavaScript and expands automatically on browser find-in-page.
 
 <Details title="How does search indexing work?">
-`DocsRoot` receives the page list from `source.pages()` on the server and passes it to the `@wrksz/cue` command palette, so search works instantly on the client without an external index.
+`DocsRoot` receives `await source.search()` on the server: every page plus every `##` and `###` heading. The `@wrksz/cue` palette filters it on the client, so search works instantly without an external index.
 </Details>
 
 ```mdx
 <Details title="How does search indexing work?">
-`DocsRoot` receives the page list from `source.pages()` on the server.
+`DocsRoot` receives every page and heading from `source.search()` on the server.
 </Details>
 ```
 

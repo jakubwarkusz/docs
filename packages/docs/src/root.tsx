@@ -5,7 +5,7 @@ import { Analytics } from "./components/deferred-analytics";
 import { Toaster } from "./components/ui/toast";
 import { packageManagerScript } from "./lib/package-manager-script";
 import { appThemes, themeProviderDefaults } from "./lib/theme-config";
-import { type SearchPage, SearchProvider } from "./search";
+import { type SearchEntry, SearchProvider } from "./search";
 import type { Site } from "./site";
 import { getVersion } from "./server";
 import { SiteProvider } from "./site-context";
@@ -16,7 +16,7 @@ export async function DocsRoot({
 	children,
 }: {
 	site: Site;
-	pages?: SearchPage[];
+	pages?: SearchEntry[];
 	children: ReactNode;
 }) {
 	const version = await getVersion(site);
@@ -33,3 +33,4 @@ export async function DocsRoot({
 		</>
 	);
 }
+export type { SearchEntry } from "./search";

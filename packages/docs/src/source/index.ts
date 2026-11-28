@@ -7,6 +7,7 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { Changelog } from "../changelog/changelog";
 import { changelogMarkdown, isLegacy, parseChangelog, type Release } from "../changelog/parse";
+import type { SearchEntry } from "../search";
 import { type Compiled, compileMdx } from "./compile";
 import { type MarkdownOptions, mdxToMarkdown } from "./markdown";
 import { type ContentFolder, type ContentPage, scanContent } from "./scan";
@@ -203,6 +204,34 @@ export function createSource({
 						: []),
 				],
 			};
+		},
+		/**
+		 * Everything the search palette can find: every page, then every `##` and `###`
+		 * heading as its own result pointing at its anchor, with the page's title alongside.
+		 * Compiles each page once, so call it from a server component such as the root layout.
+		 */
+		async search(): Promise<SearchEntry[]> {
+			const pages = this.pages();
+			const sections = await Promise.all(
+				pages.map(async (page) => {
+					const { toc } = await this.render(page);
+					return toc
+						.filter((entry) => entry.depth <= 3)
+						.map((entry) => ({
+							url: `${page.url}#${entry.id}`,
+							title: entry.title,
+							page: page.data.title,
+						}));
+				}),
+			);
+			return [
+				...pages.map((page) => ({
+					url: page.url,
+					title: page.data.title,
+					...(page.data.description ? { description: page.data.description } : {}),
+				})),
+				...sections.flat(),
+			];
 		},
 		updated(page: ContentPage): Date | undefined {
 			return page.data.updated ?? updated(page.path);

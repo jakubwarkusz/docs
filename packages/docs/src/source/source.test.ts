@@ -108,6 +108,25 @@ describe("source", () => {
 		]);
 	});
 
+	it("indexes every page and its ## and ### headings for search", async () => {
+		const dir = content({
+			"index.mdx": page(
+				"Introduction",
+				"description: What it is.\n",
+				"## Install\n\n### With pnpm\n\n#### Deep\n",
+			),
+			"guides/seo.mdx": page("SEO", "", "## Sitemaps\n"),
+		});
+		const source = createSource({ dir });
+		expect(await source.search()).toEqual([
+			{ url: "/docs", title: "Introduction", description: "What it is." },
+			{ url: "/docs/guides/seo", title: "SEO" },
+			{ url: "/docs#install", title: "Install", page: "Introduction" },
+			{ url: "/docs#with-pnpm", title: "With pnpm", page: "Introduction" },
+			{ url: "/docs/guides/seo#sitemaps", title: "Sitemaps", page: "SEO" },
+		]);
+	});
+
 	it("turns folders into groups whose index page is the folder link", () => {
 		const dir = content({
 			"index.mdx": page("Introduction"),
