@@ -103,8 +103,8 @@ importers:
         specifier: ^2.0.1
         version: 2.0.1(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@wrksz/cue':
-        specifier: ^0.1.1
-        version: 0.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
+        specifier: ^0.1.2
+        version: 0.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
       '@wrksz/themes':
         specifier: ^2.1.2
         version: 2.1.2(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
@@ -1317,8 +1317,8 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@wrksz/cue@0.1.1':
-    resolution: {integrity: sha512-mxzZ/oeIRfvqBZM5cLRZe8Ap+vEo5UT1IQsF1QFOc0fP6IaNvRYeorkurSwU8Yhdf6nI2sGkWHfbcLBP5f2wjg==}
+  '@wrksz/cue@0.1.2':
+    resolution: {integrity: sha512-HUXHY4PhnwHge4Wtl4UP5rjOv9IW0YuOf4V1Tp56nKMMUud3ujW/V3AhC3F02mgk5+uHThhBH+PT5ytB/WskIg==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
@@ -3118,7 +3118,7 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@wrksz/cue@0.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)':
+  '@wrksz/cue@0.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
