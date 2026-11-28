@@ -3,6 +3,8 @@ import {
 	defaultManager,
 	defineRegistry,
 	downloadsUrl,
+	latestUrl,
+	pick,
 	installCommands,
 	npm,
 	pypi,
@@ -56,5 +58,16 @@ describe("built-in registries", () => {
 		expect(downloadsUrl({ name: "ruff", registry: pypi })).toBe(
 			"https://pypistats.org/api/packages/ruff/recent",
 		);
+	});
+});
+
+describe("latest version", () => {
+	it("builds the registry's version URL and reads the version from its response", () => {
+		expect(latestUrl({ name: "@wrksz/themes", registry: npm })).toBe(
+			"https://registry.npmjs.org/@wrksz/themes/latest",
+		);
+		expect(latestUrl({ name: "ruff", registry: pypi })).toBe("https://pypi.org/pypi/ruff/json");
+		expect(pick({ info: { version: "0.17.6" } }, "info.version")).toBe("0.17.6");
+		expect(pick({ info: null }, "info.version")).toBeUndefined();
 	});
 });

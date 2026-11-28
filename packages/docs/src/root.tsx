@@ -7,9 +7,10 @@ import { packageManagerScript } from "./lib/package-manager-script";
 import { appThemes, themeProviderDefaults } from "./lib/theme-config";
 import { type SearchPage, SearchProvider } from "./search";
 import type { Site } from "./site";
+import { getVersion } from "./server";
 import { SiteProvider } from "./site-context";
 
-export function DocsRoot({
+export async function DocsRoot({
 	site,
 	pages = [],
 	children,
@@ -18,11 +19,12 @@ export function DocsRoot({
 	pages?: SearchPage[];
 	children: ReactNode;
 }) {
+	const version = await getVersion(site);
 	return (
 		<>
 			<script dangerouslySetInnerHTML={{ __html: packageManagerScript }} />
 			<ThemeProvider {...themeProviderDefaults} themes={appThemes}>
-				<SiteProvider site={site}>
+				<SiteProvider site={{ ...site, version: version ?? false }}>
 					<SearchProvider pages={pages}>{children}</SearchProvider>
 				</SiteProvider>
 			</ThemeProvider>

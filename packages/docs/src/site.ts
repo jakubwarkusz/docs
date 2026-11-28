@@ -21,6 +21,11 @@ export type Site = {
 	 * `defineAgent`. Defaults to ChatGPT, Claude, Grok and Cursor.
 	 */
 	openIn?: (string | Agent)[];
+	/**
+	 * Version shown next to the name. Left out, it is the latest release from the package's
+	 * registry; a string pins it; `false` hides it.
+	 */
+	version?: string | false;
 };
 
 export function defineSite(site: Site): Site {

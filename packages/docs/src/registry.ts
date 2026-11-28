@@ -33,6 +33,11 @@ export type Registry = {
 	 * number in its response, e.g. `{ url: "…/{name}", path: "data.last_week" }`.
 	 */
 	downloads?: { url: string; path: string };
+	/**
+	 * The latest published version, shown next to the site's name: a JSON endpoint and the
+	 * dotted path to the version string, e.g. `{ url: "…/{name}/latest", path: "version" }`.
+	 */
+	latest?: { url: string; path: string };
 };
 
 export type Package = { name: string; registry: Registry };
@@ -54,6 +59,7 @@ export const npm = defineRegistry({
 		{ name: "yarn", install: "yarn add {name}", dev: "yarn add -D {name}" },
 	],
 	downloads: { url: "https://api.npmjs.org/downloads/point/last-week/{name}", path: "downloads" },
+	latest: { url: "https://registry.npmjs.org/{name}/latest", path: "version" },
 });
 
 export const pypi = defineRegistry({
@@ -69,6 +75,7 @@ export const pypi = defineRegistry({
 		{ name: "pdm", install: "pdm add {name}", dev: "pdm add -dG dev {name}" },
 	],
 	downloads: { url: "https://pypistats.org/api/packages/{name}/recent", path: "data.last_week" },
+	latest: { url: "https://pypi.org/pypi/{name}/json", path: "info.version" },
 });
 
 /** Registries `<Install registry="…">` can name in MDX, besides the site's own. */
@@ -105,4 +112,21 @@ export function registryUrl(pkg: Package): string {
 
 export function downloadsUrl(pkg: Package): string | undefined {
 	return pkg.registry.downloads ? fill(pkg.registry.downloads.url, pkg.name) : undefined;
+}
+
+export function latestUrl(pkg: Package): string | undefined {
+	return pkg.registry.latest ? fill(pkg.registry.latest.url, pkg.name) : undefined;
+}
+
+/** Reads a dotted path such as `data.last_week` out of a JSON response. */
+export function pick(data: unknown, path: string): unknown {
+	return path
+		.split(".")
+		.reduce<unknown>(
+			(node, key) =>
+				node && typeof node === "object"
+					? (node as Record<string, unknown>)[key]
+					: undefined,
+			data,
+		);
 }
