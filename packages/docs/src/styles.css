@@ -548,6 +548,27 @@ html:has(.menu-panel:popover-open) {
 	}
 }
 
+.docs-callout-body {
+	& > * + * {
+		margin-top: 0.625rem;
+	}
+
+	/* Paragraphs and lists take the callout's smaller size, not the page's. */
+	& :is(p, li, ul, ol) {
+		font-size: inherit;
+		line-height: inherit;
+	}
+}
+
+/* Inline code would vanish on the callout's own card background. */
+.docs-callout code {
+	background: color-mix(in oklab, var(--color-fd-foreground) 7%, transparent);
+}
+
+p + .docs-callout-body {
+	margin-top: 0.125rem;
+}
+
 .docs-list > li {
 	position: relative;
 	padding-inline-start: 1.75rem;

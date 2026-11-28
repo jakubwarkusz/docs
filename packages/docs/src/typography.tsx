@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { type ComponentProps, isValidElement, type ReactNode } from "react";
+import { Badge } from "./components/badge";
+import { Callout } from "./components/callout";
 import { CodeBody } from "./components/code-body";
 import { CodeGroup } from "./components/code-group";
 import { CopyCode } from "./components/copy-code";
 import { Install } from "./components/install";
+import { MdxTab, MdxTabs } from "./components/mdx-tabs";
 import { cn } from "./lib/cn";
 
 type Props<T extends keyof React.JSX.IntrinsicElements> = ComponentProps<T>;
@@ -258,7 +261,10 @@ export function CodeBlock({
 	);
 }
 
+export { Badge, type BadgeTone } from "./components/badge";
+export { Callout, type CalloutType } from "./components/callout";
 export { CodeGroup } from "./components/code-group";
+export { ContentTabs } from "./components/content-tabs";
 export { CodeTabs, type CodeTab } from "./components/code-tabs";
 export { Install } from "./components/install";
 
@@ -290,6 +296,10 @@ export const typography = {
 	th: TableHeader,
 	td: TableCell,
 	pre: CodeBlock,
+	Badge,
+	Callout,
 	CodeGroup,
 	Install,
+	Tab: MdxTab,
+	Tabs: MdxTabs,
 };
