@@ -86,6 +86,28 @@ describe("source", () => {
 		]);
 	});
 
+	it("lays a folder's pages out in place with ...folder, keeping their URLs", () => {
+		const dir = content({
+			"index.mdx": page("Introduction"),
+			"changelog.mdx": page("Changelog"),
+			"guides/content.mdx": page("Writing content"),
+			"guides/seo.mdx": page("SEO"),
+			"guides/meta.json": JSON.stringify({ pages: ["seo", "content"] }),
+			"meta.json": JSON.stringify({ pages: ["index", "changelog", "# Guides", "...guides"] }),
+		});
+		const source = createSource({ dir });
+		expect(source.tree()).toEqual([
+			{ type: "page", title: "Introduction", url: "/docs" },
+			{ type: "page", title: "Changelog", url: "/docs/changelog" },
+			{ type: "section", title: "Guides" },
+			{ type: "page", title: "SEO", url: "/docs/guides/seo" },
+			{ type: "page", title: "Writing content", url: "/docs/guides/content" },
+		]);
+		expect(source.breadcrumbs(source.page(["guides", "seo"]) as never)).toEqual([
+			{ title: "Guides" },
+		]);
+	});
+
 	it("turns folders into groups whose index page is the folder link", () => {
 		const dir = content({
 			"index.mdx": page("Introduction"),

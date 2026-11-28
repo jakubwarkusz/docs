@@ -70,13 +70,13 @@ Any folder can contain a `meta.json` file with two optional fields: `title` (fol
 
 ```json title="content/docs/meta.json"
 {
-	"title": "Guides",
-	"pages": ["index", "quickstart", "configuration", "# Reference", "guides"]
+	"pages": ["index", "quickstart", "changelog", "# Guides", "...guides"]
 }
 ```
 
 - List file or folder names without extensions (`quickstart`, not `quickstart.mdx`).
-- Prefix an entry with `# ` to insert a sidebar section heading (e.g. `"# Reference"`). Section headings also appear in breadcrumbs.
+- Prefix an entry with `# ` to insert a sidebar section heading (e.g. `"# Guides"`). Section headings also appear in breadcrumbs.
+- Prefix a folder with `...` (e.g. `"...guides"`) to list its pages right there, without a collapsible folder row. Together with a section heading this makes a flat group, while the pages keep their URLs under `/docs/guides/`.
 - Pages or folders not listed in `pages` are appended in alphabetical order (`index` first).
 - Listing a name that does not match a sibling `.mdx`, `.md`, or folder throws a `ContentError`.
 

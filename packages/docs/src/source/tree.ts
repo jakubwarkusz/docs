@@ -69,7 +69,18 @@ function children(folder: ContentFolder, skipIndex: boolean): TreeNode[] {
 
 	for (const item of folder.meta.pages ?? []) {
 		if (item.startsWith("# ")) nodes.push({ type: "section", title: item.slice(2).trim() });
-		else add(item);
+		else if (item.startsWith("...")) {
+			// `...guides` lays the folder's pages out here, under the section above, with no folder row.
+			const name = item.slice(3);
+			const child = folders.get(name);
+			if (!child)
+				throw new ContentError(
+					metaFile,
+					`lists "${item}", but there is no ${name}/ next to it.`,
+				);
+			used.add(name);
+			nodes.push(...children(child, false));
+		} else add(item);
 	}
 	const rest = [...pages.keys(), ...folders.keys()]
 		.filter((name) => !used.has(name))
