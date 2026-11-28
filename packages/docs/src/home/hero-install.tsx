@@ -2,9 +2,8 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { type ReactNode, useRef } from "react";
-import { useCopied } from "../lib/use-copied";
+import { copyText, useCopy } from "../lib/clipboard";
 import { CheckIcon, ChevronDownIcon, CopyIcon } from "../components/icons";
-import { toast } from "../components/ui/toast";
 import { usePackageManager, usePmReady, writePm } from "../lib/package-manager";
 import { installCommands } from "../registry";
 import { useSite } from "../site-context";
@@ -36,14 +35,7 @@ async function pickAndCopy(
 	command: string,
 ) {
 	writePm(registry, manager);
-	try {
-		await navigator.clipboard.writeText(command);
-		toast.success("Copied to clipboard", {
-			description: <code className="font-mono text-[0.8125rem]">{command}</code>,
-		});
-	} catch {
-		toast.error("Could not copy", { description: "Select the command and copy it instead." });
-	}
+	await copyText(command, { notify: true });
 }
 
 export function HeroInstall() {
@@ -54,7 +46,7 @@ export function HeroInstall() {
 	const commands = installCommands(pkg.registry, pkg.name);
 	const longest = commands.reduce((a, b) => (b.command.length > a.command.length ? b : a));
 	const command = commands.find((item) => item.manager === pm)?.command ?? "";
-	const [copied, copy] = useCopied(() => navigator.clipboard.writeText(command));
+	const { copied, copy } = useCopy();
 
 	return (
 		<div
@@ -147,7 +139,7 @@ export function HeroInstall() {
 			</span>
 			<button
 				type="button"
-				onClick={copy}
+				onClick={() => copy(command)}
 				aria-label={copied ? "Copied" : "Copy command"}
 				className="flex size-7 shrink-0 items-center justify-center rounded-md text-fd-muted-foreground outline-none transition-colors duration-150 hover:bg-fd-accent hover:text-fd-foreground focus-visible:ring-2 focus-visible:ring-fd-ring active:scale-96"
 			>
