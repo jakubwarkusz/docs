@@ -52,13 +52,21 @@ const edges: Record<
  * content overflows on each side, so the fade grows in over the first pixels of scroll
  * instead of switching on.
  */
-const shade = (axis: Axis, size: string) => {
-	const [start, end, to] =
+const shade = (axis: Axis, from: number, to: number) => {
+	const [start, end, side] =
 		axis === "y"
 			? ["--scroll-area-overflow-y-start", "--scroll-area-overflow-y-end", "bottom"]
 			: ["--scroll-area-overflow-x-start", "--scroll-area-overflow-x-end", "right"];
-	return `linear-gradient(to ${to}, transparent 0, #000 min(${size}, var(${start}, 0px)), #000 calc(100% - min(${size}, var(${end}, ${size}))), transparent 100%)`;
+	return `linear-gradient(to ${side}, transparent 0, #000 min(${from}px, var(${start}, 0px)), #000 calc(100% - min(${to}px, var(${end}, ${to}px))), transparent 100%)`;
 };
+
+/** A fade length for one axis: one size for both edges, or a size per edge. */
+type EdgeFade = number | false | { start?: number | false; end?: number | false };
+
+function fadeSizes(fade: EdgeFade | undefined): { start: number; end: number } {
+	if (typeof fade === "object") return { start: fade.start || 0, end: fade.end || 0 };
+	return { start: fade || 0, end: fade || 0 };
+}
 
 const reduced = () =>
 	typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -66,8 +74,11 @@ const reduced = () =>
 export type ScrollAreaProps = {
 	/** Axis that scrolls. `both` adds a corner where the scrollbars meet. */
 	orientation?: "vertical" | "horizontal" | "both";
-	/** Fade length in pixels at edges that hide content, per axis or for both. `false` turns it off. */
-	fade?: number | false | { x?: number | false; y?: number | false };
+	/**
+	 * Fade length in pixels at edges that hide content: one number for every edge, `{ x, y }`
+	 * per axis, or `{ start, end }` per edge, also inside `x` and `y`. `false` turns it off.
+	 */
+	fade?: EdgeFade | { x?: EdgeFade; y?: EdgeFade };
 	/**
 	 * Arrows at edges that hide content, shown on hover for fine pointers. Hovering glides
 	 * the content, a click jumps by most of a viewport. Their backdrop uses `--scroll-area-bg`.
@@ -142,8 +153,11 @@ export function ScrollArea({
 	};
 
 	const layers = axes.flatMap((axis) => {
-		const size = typeof fade === "object" ? fade[axis] : fade;
-		return size ? [shade(axis, `${size}px`)] : [];
+		const perAxis = typeof fade === "object" && ("x" in fade || "y" in fade);
+		const { start, end } = fadeSizes(
+			perAxis ? (fade as { x?: EdgeFade; y?: EdgeFade })[axis] : (fade as EdgeFade),
+		);
+		return start || end ? [shade(axis, start, end)] : [];
 	});
 	const mask: CSSProperties | undefined =
 		layers.length > 0

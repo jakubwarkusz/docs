@@ -12,6 +12,14 @@ import { Image } from "./components/image";
 import { Install } from "./components/install";
 import { Do, Dont, Pair, Pairs } from "./components/practice";
 import { Prop, Props as PropList } from "./components/props";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "./components/ui/table";
 import { Steps } from "./components/steps";
 import { MdxTab, MdxTabs } from "./components/mdx-tabs";
 import { cn } from "./lib/cn";
@@ -155,35 +163,31 @@ export function Separator({ className, ...props }: Props<"hr">) {
 	return <hr className={cn("border-fd-border", className)} {...props} />;
 }
 
-export function Table({ className, ...props }: Props<"table">) {
-	return (
-		<div className="docs-table overflow-x-auto">
-			<table
-				className={cn("w-full text-left text-[0.9375rem] leading-normal", className)}
-				{...props}
-			/>
-		</div>
-	);
+export {
+	Table,
+	TableBody,
+	TableCaption,
+	TableCell,
+	TableFooter,
+	TableHead,
+	TableHeader,
+	type TableProps,
+	TableRow,
+} from "./components/ui/table";
+
+type Align = "left" | "center" | "right";
+
+/** GFM alignment (`:---:`) arrives as an `align` attribute; anything else means left. */
+function alignOf(value: unknown): Align {
+	return value === "center" || value === "right" ? value : "left";
 }
 
-export function TableHead(props: Props<"thead">) {
-	return <thead className="text-sm text-fd-muted-foreground" {...props} />;
+function MdxHeadCell({ align, ...props }: Props<"th">) {
+	return <TableHead align={alignOf(align)} {...props} />;
 }
 
-export function TableHeader({ className, ...props }: Props<"th">) {
-	return <th className={cn("pe-6 pb-2 font-normal whitespace-nowrap", className)} {...props} />;
-}
-
-export function TableCell({ className, ...props }: Props<"td">) {
-	return (
-		<td
-			className={cn(
-				"border-t border-fd-border py-2.5 pe-6 align-top tabular-nums",
-				className,
-			)}
-			{...props}
-		/>
-	);
+function MdxCell({ align, ...props }: Props<"td">) {
+	return <TableCell align={alignOf(align)} {...props} />;
 }
 
 type PreProps = Props<"pre"> & { "data-title"?: string; "data-language"?: string };
@@ -274,9 +278,11 @@ export const typography = {
 	blockquote: Blockquote,
 	hr: Separator,
 	table: Table,
-	thead: TableHead,
-	th: TableHeader,
-	td: TableCell,
+	thead: TableHeader,
+	tbody: TableBody,
+	tr: TableRow,
+	th: MdxHeadCell,
+	td: MdxCell,
 	pre: CodeBlock,
 	Badge,
 	Callout,
@@ -293,6 +299,12 @@ export const typography = {
 	Prop,
 	Props: PropList,
 	PropsTable: PropList,
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
 	Steps,
 	Tab: MdxTab,
 	Tabs: MdxTabs,
