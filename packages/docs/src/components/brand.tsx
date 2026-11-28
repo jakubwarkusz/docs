@@ -9,12 +9,14 @@ export function Brand() {
 		<span className="flex items-center gap-1.5">
 			<WrkszMark aria-label="wrksz" className="h-4 w-7 text-fd-foreground" />
 			<span className="text-fd-muted-foreground">/</span>
-			<span className="font-medium">{name}</span>
-			{version ? (
-				<span className="ms-1 text-xs text-fd-muted-foreground tabular-nums">
-					v{version}
-				</span>
-			) : null}
+			<span className="inline-flex items-baseline gap-1.5">
+				<span className="font-medium">{name}</span>
+				{version ? (
+					<span className="text-xs text-fd-muted-foreground tabular-nums">
+						v{version}
+					</span>
+				) : null}
+			</span>
 		</span>
 	);
 }
