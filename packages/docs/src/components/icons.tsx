@@ -245,7 +245,7 @@ export function RetryIcon(props: IconProps) {
 export function CloseIcon(props: IconProps) {
 	return (
 		<Solid {...props}>
-			<path fill="none" d="m4.25 4.25 7.5 7.5m0-7.5-7.5 7.5" />
+			<path fill="none" d="m3.75 3.75 8.5 8.5m0-8.5-8.5 8.5" />
 		</Solid>
 	);
 }
@@ -257,6 +257,24 @@ export function HashIcon(props: IconProps) {
 				fill="none"
 				d="M6.75 3.25 5.5 12.75M10.5 3.25l-1.25 9.5M3.5 6.25h9.25M3.25 9.75h9.25"
 			/>
+		</Solid>
+	);
+}
+
+export function ZoomInIcon(props: IconProps) {
+	return (
+		<Solid {...props}>
+			<circle cx="7.25" cy="7.25" r="4.5" fill="none" />
+			<path fill="none" d="m10.5 10.5 3 3M5.5 7.25h3.5M7.25 5.5v3.5" />
+		</Solid>
+	);
+}
+
+export function ZoomOutIcon(props: IconProps) {
+	return (
+		<Solid {...props}>
+			<circle cx="7.25" cy="7.25" r="4.5" fill="none" />
+			<path fill="none" d="m10.5 10.5 3 3M5.5 7.25h3.5" />
 		</Solid>
 	);
 }

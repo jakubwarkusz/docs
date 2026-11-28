@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { type ComponentProps, isValidElement, type ReactNode } from "react";
+import { Children, type ComponentProps, isValidElement, type ReactNode } from "react";
 import { Badge } from "./components/badge";
 import { Callout } from "./components/callout";
 import { Card, Cards } from "./components/cards";
@@ -7,7 +7,8 @@ import { CodeBody } from "./components/code-body";
 import { CodeGroup } from "./components/code-group";
 import { CopyCode } from "./components/copy-code";
 import { Details } from "./components/details";
-import { HeadingLink } from "./components/heading-link";
+import { Heading } from "./components/heading";
+import { Image } from "./components/image";
 import { Install } from "./components/install";
 import { Do, Dont, Pair, Pairs } from "./components/practice";
 import { Prop, Props as PropList } from "./components/props";
@@ -47,34 +48,7 @@ export function Lead({ className, ...props }: Props<"p">) {
 	);
 }
 
-const HEADINGS = {
-	2: "text-xl leading-snug font-medium tracking-[-0.01em]",
-	3: "text-base leading-snug font-medium",
-	4: "text-[0.9375rem] leading-snug font-medium text-fd-muted-foreground",
-} as const;
-
-export function Heading({
-	level = 2,
-	id,
-	className,
-	children,
-	...props
-}: Omit<Props<"h2">, "id"> & { level?: 2 | 3 | 4; id?: string | undefined }) {
-	const Tag = `h${level}` as const;
-	return (
-		<Tag
-			id={id}
-			className={cn(
-				"group/heading scroll-mt-20 text-fd-foreground xl:scroll-mt-8",
-				HEADINGS[level],
-				className,
-			)}
-			{...props}
-		>
-			{id ? <HeadingLink id={id}>{children}</HeadingLink> : children}
-		</Tag>
-	);
-}
+export { Heading } from "./components/heading";
 
 export function Text({ className, ...props }: Props<"p">) {
 	return (
@@ -262,6 +236,7 @@ export { CodeGroup } from "./components/code-group";
 export { ContentTabs } from "./components/content-tabs";
 export { CodeTabs, type CodeTab } from "./components/code-tabs";
 export { Details } from "./components/details";
+export { Image } from "./components/image";
 export { Install } from "./components/install";
 export { Do, Dont, Pair, Pairs } from "./components/practice";
 export { Prop, Props } from "./components/props";
@@ -269,6 +244,13 @@ export { Steps } from "./components/steps";
 
 export function Mark({ children }: { children: ReactNode }) {
 	return <mark className="rounded-[3px] bg-fd-accent px-0.5 text-inherit">{children}</mark>;
+}
+
+/** A paragraph that holds only an image renders the image alone; a figure can't sit in a `<p>`. */
+function MdxParagraph(props: Props<"p">) {
+	const only = Children.toArray(props.children);
+	if (only.length === 1 && isValidElement(only[0]) && only[0].type === Image) return only[0];
+	return <Text {...props} />;
 }
 
 const heading = (level: 2 | 3 | 4) =>
@@ -281,7 +263,8 @@ export const typography = {
 	h2: heading(2),
 	h3: heading(3),
 	h4: heading(4),
-	p: Text,
+	p: MdxParagraph,
+	img: Image,
 	a: TextLink,
 	strong: Strong,
 	code: Code,
@@ -303,6 +286,7 @@ export const typography = {
 	Details,
 	Do,
 	Dont,
+	Image,
 	Install,
 	Pair,
 	Pairs,

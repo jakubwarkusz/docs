@@ -1,0 +1,10 @@
+{
+	"exceptions": [
+		{
+			"icon": "ChevronDown",
+			"check": "size",
+			"value": 9.5,
+			"reason": "A chevron is small by nature; drawn to the line median it reads as an arrow, not a disclosure mark."
+		}
+	]
+}
