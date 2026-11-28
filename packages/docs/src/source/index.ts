@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { cache } from "react";
 import { type Compiled, compileMdx } from "./compile";
+import { type MarkdownOptions, mdxToMarkdown } from "./markdown";
 import { type ContentFolder, type ContentPage, scanContent } from "./scan";
 import {
 	buildTree,
@@ -13,6 +14,14 @@ import {
 } from "./tree";
 
 export { ContentError } from "./errors";
+export {
+	builtInLowerings,
+	type JsxElement,
+	type LowerContext,
+	type Lowering,
+	type MarkdownOptions,
+	mdxToMarkdown,
+} from "./markdown";
 export type { Frontmatter, PageStatus } from "./frontmatter";
 export type { ContentPage } from "./scan";
 export type { TocEntry } from "./toc";
@@ -65,6 +74,8 @@ export function createSource({
 	});
 
 	return {
+		/** Path the docs are served under, e.g. `/docs`. */
+		baseUrl,
 		pages(): ContentPage[] {
 			return load().pages.filter((page) => !page.data.external);
 		},
@@ -88,6 +99,18 @@ export function createSource({
 		},
 		params(): { slug: string[] }[] {
 			return this.pages().map((page) => ({ slug: page.slugs }));
+		},
+		/**
+		 * The page as plain Markdown for agents and `.md` exports, with its title and
+		 * description on top. See `mdxToMarkdown` for what happens to components and code.
+		 */
+		markdown(page: ContentPage, options: MarkdownOptions = {}): string {
+			return mdxToMarkdown(page.body, {
+				baseUrl,
+				...options,
+				title: page.data.title,
+				...(page.data.description ? { description: page.data.description } : {}),
+			});
 		},
 		render(page: ContentPage): Promise<Compiled> {
 			return render(page.path, page.body);

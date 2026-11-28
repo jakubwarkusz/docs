@@ -1,8 +1,3 @@
-import type { NextConfig } from "next";
+import { withDocs } from "@wrksz/docs/next";
 
-const config: NextConfig = {
-	reactStrictMode: true,
-	transpilePackages: ["@wrksz/docs"],
-};
-
-export default config;
+export default withDocs({ reactStrictMode: true });

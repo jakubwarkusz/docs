@@ -108,15 +108,30 @@ importers:
       hast-util-to-string:
         specifier: ^3.0.1
         version: 3.0.1
+      mdast-util-mdx-jsx:
+        specifier: ^3.2.2
+        version: 3.2.2
       remark-gfm:
         specifier: ^4.0.1
         version: 4.0.1
+      remark-mdx:
+        specifier: ^3.1.1
+        version: 3.1.1
+      remark-parse:
+        specifier: ^11.0.0
+        version: 11.0.0
+      remark-stringify:
+        specifier: ^11.0.0
+        version: 11.0.0
       tailwind-merge:
         specifier: ^3.7.1
         version: 3.7.1
       tailwindcss:
         specifier: ^4.0.0
         version: 4.3.5
+      unified:
+        specifier: ^11.0.5
+        version: 11.0.5
       unist-util-visit:
         specifier: ^5.2.0
         version: 5.2.0
@@ -127,6 +142,9 @@ importers:
       '@types/hast':
         specifier: ^3.0.5
         version: 3.0.5
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
       '@types/mdx':
         specifier: ^2.0.14
         version: 2.0.14
