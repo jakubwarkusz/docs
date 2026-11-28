@@ -82,11 +82,36 @@ URL prefix for generated page routes. Keep this aligned with `withDocs({ baseUrl
 <Prop name="drafts" type="boolean" default='process.env.NODE_ENV !== "production"'>
 Whether pages with `draft: true` in frontmatter are included. Shown in development and excluded from production builds by default.
 </Prop>
+<Prop name="changelog" type="string | { file: string; migrations?: Record<string, string> }">
+The project's `CHANGELOG.md` as git-cliff writes it, relative to the working directory, for pages that contain `<Changelog />`. Add `migrations` to link a release to its migration guide, e.g. `{ "2.0.0": "/docs/migration" }`.
+</Prop>
 </Props>
 
 <Callout type="info">
 In development, `createSource` re-reads the content folder on each request so edits appear immediately. In production, the scanned tree is cached in memory. When a page omits `updated` in frontmatter, `source.updated(page)` falls back to its latest git commit date.
 </Callout>
+
+### Changelog
+
+With `changelog` set, a page that contains `<Changelog />` lists every release on a timeline, newest first. Each release shows its date, a Latest or Major badge and links to the compare view, the GitHub release and the registry, then its changes in a card with one tab per group (Added, Fixed and so on), and below it the people who worked on it and the reactions on the GitHub release. Every contributor has a card on hover with their profile and their first release, and their first change carries a First contribution badge. Groups longer than six changes fold behind "Show more", and `0.x` releases fold away once a `1.0.0` exists. The page's table of contents lists the releases, and its `.md` version is the changelog in plain Markdown.
+
+```ts title="src/source.ts"
+export const source = createSource({
+	dir: "content/docs",
+	changelog: "../../CHANGELOG.md",
+});
+```
+
+```mdx title="content/docs/changelog.mdx"
+---
+title: Changelog
+description: Every release, newest first.
+---
+
+<Changelog />
+```
+
+Profiles and reactions come from the GitHub API, cached for a day and an hour. Set `GITHUB_TOKEN` at build time to raise the rate limit.
 
 ## Next.js config (`withDocs`)
 

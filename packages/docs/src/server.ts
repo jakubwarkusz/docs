@@ -70,3 +70,86 @@ export function getVersion(site: Site): Promise<string | null> {
 		{ revalidate: 3600 },
 	)();
 }
+
+/** A contributor as the changelog shows them on hover. */
+export type GitHubUser = {
+	login: string;
+	name: string | null;
+	bio: string | null;
+	location: string | null;
+	followers: number;
+};
+
+export function getGitHubUser(login: string): Promise<GitHubUser | null> {
+	return unstable_cache(
+		async () => {
+			const user = await json<GitHubUser>(
+				`https://api.github.com/users/${encodeURIComponent(login)}`,
+				{ headers: githubHeaders() },
+			);
+			return user
+				? {
+						login: user.login,
+						name: user.name,
+						bio: user.bio,
+						location: user.location,
+						followers: user.followers,
+					}
+				: null;
+		},
+		["github-user", login],
+		{ revalidate: 86400 },
+	)();
+}
+
+const REACTIONS: Record<string, string> = {
+	"+1": "👍",
+	"-1": "👎",
+	laugh: "😄",
+	hooray: "🎉",
+	confused: "😕",
+	heart: "❤️",
+	rocket: "🚀",
+	eyes: "👀",
+};
+
+/** A GitHub release and the reactions people left on it. */
+export type ReleaseReactions = { url: string; reactions: { emoji: string; count: number }[] };
+
+/** Every GitHub release of `owner/repo` by version (`1.2.0`, no `v`), cached for an hour. */
+export function getReleaseReactions(
+	owner: string,
+	repo: string,
+): Promise<Record<string, ReleaseReactions>> {
+	return unstable_cache(
+		async () => {
+			const out: Record<string, ReleaseReactions> = {};
+			for (let page = 1; page <= 10; page++) {
+				const batch = await json<
+					{ tag_name: string; html_url: string; reactions?: Record<string, unknown> }[]
+				>(
+					`https://api.github.com/repos/${owner}/${repo}/releases?per_page=100&page=${page}`,
+					{
+						headers: githubHeaders(),
+					},
+				);
+				if (!batch) break;
+				for (const release of batch) {
+					out[release.tag_name.replace(/^v/, "")] = {
+						url: release.html_url,
+						reactions: Object.entries(REACTIONS)
+							.map(([key, emoji]) => ({
+								emoji,
+								count: Number(release.reactions?.[key] ?? 0),
+							}))
+							.filter((reaction) => reaction.count > 0),
+					};
+				}
+				if (batch.length < 100) break;
+			}
+			return out;
+		},
+		["github-release-reactions", owner, repo],
+		{ revalidate: 3600 },
+	)();
+}

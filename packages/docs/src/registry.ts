@@ -22,6 +22,8 @@ export type Registry = {
 	label: string;
 	/** Package page, e.g. `https://www.npmjs.com/package/{name}`. */
 	url: string;
+	/** Page of one release, e.g. `https://www.npmjs.com/package/{name}/v/{version}`. */
+	versionUrl?: string;
 	/** Package managers in the order the picker lists them. */
 	managers: readonly PackageManager[];
 	/** Name of the manager used until the reader picks one. Defaults to the first. */
@@ -50,6 +52,7 @@ export const npm = defineRegistry({
 	id: "npm",
 	label: "npm",
 	url: "https://www.npmjs.com/package/{name}",
+	versionUrl: "https://www.npmjs.com/package/{name}/v/{version}",
 	icon: "npm",
 	fallback: "pnpm",
 	managers: [
@@ -66,6 +69,7 @@ export const pypi = defineRegistry({
 	id: "pypi",
 	label: "PyPI",
 	url: "https://pypi.org/project/{name}/",
+	versionUrl: "https://pypi.org/project/{name}/{version}/",
 	icon: "pypi",
 	fallback: "uv",
 	managers: [
@@ -108,6 +112,16 @@ export function defaultManager(registry: Registry): string {
 
 export function registryUrl(pkg: Package): string {
 	return fill(pkg.registry.url, pkg.name);
+}
+
+/** The registry's page for one version of the package, when the registry has one. */
+export function releaseUrl(pkg: Package, version: string): string | undefined {
+	return pkg.registry.versionUrl
+		? fill(pkg.registry.versionUrl, pkg.name).replaceAll(
+				"{version}",
+				encodeURIComponent(version),
+			)
+		: undefined;
 }
 
 export function downloadsUrl(pkg: Package): string | undefined {

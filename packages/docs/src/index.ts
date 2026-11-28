@@ -8,5 +8,6 @@ export {
 	pypi,
 	type Registry,
 	registryUrl,
+	releaseUrl,
 } from "./registry";
 export { defineSite, editUrl, githubUrl, type Site, type SiteLink } from "./site";

@@ -264,7 +264,16 @@ const heading = (level: 2 | 3 | 4) =>
 		return <Heading level={level} {...props} />;
 	};
 
+/**
+ * `<Changelog />` until `createSource({ changelog })` binds the releases to the page; without a
+ * changelog it renders nothing.
+ */
+function ChangelogSlot() {
+	return null;
+}
+
 export const typography = {
+	Changelog: ChangelogSlot,
 	h1: Title,
 	h2: heading(2),
 	h3: heading(3),
