@@ -26,6 +26,12 @@ const REGISTRY_ICONS: Record<string, ComponentType<{ className?: string }> | und
 	pypi: PyPIIcon,
 };
 
+/**
+ * Gap between the hero's pieces as they come in: the name and lead first, then the picture,
+ * the actions and the search hint. The features below pick up after them (`docs-reveal`).
+ */
+const HERO_STEP = 70;
+
 function enterDelay(ms: number): CSSProperties {
 	return { "--docs-enter-delay": `${ms}ms` } as CSSProperties;
 }
@@ -76,14 +82,14 @@ export function HeroContent({
 	return (
 		<>
 			{art ? (
-				<div className="docs-enter" style={enterDelay(0)}>
+				<div className="docs-enter" style={enterDelay(HERO_STEP)}>
 					{art}
 				</div>
 			) : null}
 
 			<div
 				className={`docs-enter ${art ? "mt-8 sm:mt-10" : "pt-16 sm:pt-24"}`}
-				style={enterDelay(art ? 45 : 0)}
+				style={enterDelay(0)}
 			>
 				<Title className="text-lg leading-snug tracking-normal">{site.package.name}</Title>
 				<Lead className="max-w-xl text-base">{site.description}</Lead>
@@ -91,7 +97,7 @@ export function HeroContent({
 
 			<div
 				className="docs-enter mt-6 flex flex-wrap items-center gap-2.5"
-				style={enterDelay(art ? 90 : 45)}
+				style={enterDelay(HERO_STEP * (art ? 2 : 1))}
 			>
 				<Link href="/docs" className={`${BUTTON} control-ink ps-4 pe-3.5`}>
 					Get started
@@ -114,7 +120,10 @@ export function HeroContent({
 				<HeroInstall />
 			</div>
 
-			<div className="docs-enter mt-4 max-sm:hidden" style={enterDelay(art ? 135 : 90)}>
+			<div
+				className="docs-enter mt-4 max-sm:hidden"
+				style={enterDelay(HERO_STEP * (art ? 3 : 2))}
+			>
 				<Caption>
 					Press <Shortcut keys="mod+k" size="sm" className="mx-0.5 align-middle" /> to
 					search the docs.
