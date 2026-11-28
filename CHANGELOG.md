@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-11-28
+
+### Added
+
+- *(docs)* Add changelog page from CHANGELOG.md with contributors and release links ([79ef084](https://github.com/jakubwarkusz/docs/commit/79ef084b2069cf3c90734fe51017f7e5f92f4a31))
+- *(source)* Lay out folder pages in place with ...folder in meta.json ([572970f](https://github.com/jakubwarkusz/docs/commit/572970f52f3e3b7153cb74bb1531fdc36aae7eea))
+- *(docs)* Add custom 404 Not Found page with suggestions and navigation ([042f717](https://github.com/jakubwarkusz/docs/commit/042f717852962886f982dbe8d5db6098b0d45d00))
+- *(search)* Index page sections and show them once the reader types ([ccda1ac](https://github.com/jakubwarkusz/docs/commit/ccda1ac0585d8aec49e3e2fb3f5f06420e109be3))
+- *(og)* Draw Open Graph images for the home page and every docs page ([4fda34f](https://github.com/jakubwarkusz/docs/commit/4fda34f882aded519ecf0e44e3f8e17fed7f0e96))
+- *(types)* Add AutoTypeTable that reads props from TypeScript or JSON ([b401214](https://github.com/jakubwarkusz/docs/commit/b401214907268aa7f35d1ec51858250e654f618e))
+- *(banner)* Add an announcement banner above the home header and the docs ([e5a9399](https://github.com/jakubwarkusz/docs/commit/e5a93993b81838bcb28ddb198f42b3b2a07cbcb0))
+
+### Fixed
+
+- *(docs)* Center the brand version label optically on the mark ([7cbbb81](https://github.com/jakubwarkusz/docs/commit/7cbbb81832ce0b78b4d0f2328a1b078cfe7f22a7))
+- *(docs)* Ship mdast and mdx types as dependencies ([0a52c3a](https://github.com/jakubwarkusz/docs/commit/0a52c3a1e4ff4184d4a5ffa26afef5e6fa9a9c3f))
+
 ## [0.1.1] - 2026-11-28
 
 ### Fixed
@@ -63,6 +80,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial commit ([bb516a8](https://github.com/jakubwarkusz/docs/commit/bb516a8df4204351ca604666397b03bd0090fcf6))
 
+[0.2.0]: https://github.com/jakubwarkusz/docs/compare/v0.1.1..v0.2.0
 [0.1.1]: https://github.com/jakubwarkusz/docs/compare/v0.1.0..v0.1.1
 [0.1.0]: https://github.com/jakubwarkusz/docs/tree/v0.1.0
 
