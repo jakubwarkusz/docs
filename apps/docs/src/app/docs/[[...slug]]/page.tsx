@@ -1,4 +1,4 @@
-import { DocsPage, PageHeader } from "@wrksz/docs/docs";
+import { DocsPage, PageFooter, PageHeader } from "@wrksz/docs/docs";
 import { pageMetadata } from "@wrksz/docs/seo";
 import { Prose, typography } from "@wrksz/docs/typography";
 import type { Metadata } from "next";
@@ -29,6 +29,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
 			<Prose className="mt-10">
 				<Body components={typography} />
 			</Prose>
+			<PageFooter source={source} page={page} />
 		</DocsPage>
 	);
 }

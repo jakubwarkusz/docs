@@ -1,29 +1,13 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { type Agent, agentUrl, fillPrompt, resolveAgents } from "../agents";
 import { useCopy } from "../lib/clipboard";
 import { cn } from "../lib/cn";
 import { useSite } from "../site-context";
-import {
-	ChatGPTLogo,
-	ClaudeCodeLogo,
-	ClaudeLogo,
-	CodexLogo,
-	CursorLogo,
-	GrokLogo,
-} from "./agent-logos";
+import { AgentLogo } from "./agent-logos";
 import { CheckIcon, ChevronDownIcon, CopyIcon } from "./icons";
-
-const LOGOS: Record<NonNullable<Agent["logo"]>, ComponentType<{ className?: string }>> = {
-	"claude-code": ClaudeCodeLogo,
-	claude: ClaudeLogo,
-	codex: CodexLogo,
-	chatgpt: ChatGPTLogo,
-	cursor: CursorLogo,
-	grok: GrokLogo,
-};
 
 const ACTION =
 	"control-raised inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap text-fd-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-fd-ring active:scale-[0.97] motion-reduce:active:scale-100";
@@ -91,7 +75,6 @@ export function AgentPrompt({
 					Copy prompt
 				</button>
 				{offered.map((agent) => {
-					const Logo = agent.logo ? LOGOS[agent.logo] : undefined;
 					const web = /^https?:\/\//.test(agent.url);
 					return (
 						<a
@@ -100,7 +83,9 @@ export function AgentPrompt({
 							{...(web ? { target: "_blank", rel: "noreferrer noopener" } : {})}
 							className={ACTION}
 						>
-							{Logo ? <Logo className="size-4 shrink-0" /> : null}
+							{agent.logo ? (
+								<AgentLogo logo={agent.logo} className="size-4 shrink-0" />
+							) : null}
 							{agent.label}
 						</a>
 					);

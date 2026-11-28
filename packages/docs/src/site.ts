@@ -16,6 +16,11 @@ export type Site = {
 	 * `chatgpt`, `grok`) or as `defineAgent` objects. Defaults to Claude Code, Codex, Cursor.
 	 */
 	agents?: (string | Agent)[];
+	/**
+	 * Where a page's Open menu sends it, after "View as Markdown": agents by id or
+	 * `defineAgent`. Defaults to ChatGPT, Claude, Grok and Cursor.
+	 */
+	openIn?: (string | Agent)[];
 };
 
 export function defineSite(site: Site): Site {

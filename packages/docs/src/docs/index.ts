@@ -1,5 +1,13 @@
 export { DocsLayout } from "./layout";
-export { EditPageAction, PageAction, type PageActionProps, PageActions } from "./page-actions";
+export {
+	CopyMarkdownAction,
+	EditPageAction,
+	OpenPageMenu,
+	PageAction,
+	type PageActionProps,
+	PageActions,
+} from "./page-actions";
+export { PageFooter, type PageFooterProps } from "./page-footer";
 export { PageHeader, type PageHeaderContext, type PageHeaderProps } from "./page-header";
 export { DocsPage, type DocsPageProps } from "./page";
 export { TableOfContents } from "./toc";

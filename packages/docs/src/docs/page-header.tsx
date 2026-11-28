@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Status } from "../components/status";
 import type { ContentPage, Crumb, Source } from "../source";
 import { Lead, Title } from "../typography";
-import { EditPageAction, PageActions } from "./page-actions";
+import { CopyMarkdownAction, OpenPageMenu, PageActions } from "./page-actions";
 
 export type PageHeaderContext = { page: ContentPage; defaults: ReactNode };
 
@@ -44,7 +44,12 @@ function Trail({ crumbs }: { crumbs: Crumb[] }) {
 export function PageHeader({ source, page, actions }: PageHeaderProps) {
 	const crumbs = source.breadcrumbs(page);
 	const { title, description, status } = page.data;
-	const defaults = <EditPageAction path={page.path} />;
+	const defaults = (
+		<>
+			<CopyMarkdownAction />
+			<OpenPageMenu />
+		</>
+	);
 	const content =
 		typeof actions === "function" ? actions({ page, defaults }) : (actions ?? defaults);
 

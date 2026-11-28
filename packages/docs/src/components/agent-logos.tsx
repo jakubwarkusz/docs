@@ -1,4 +1,5 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ComponentType } from "react";
+import type { Agent } from "../agents";
 
 type LogoProps = ComponentProps<"svg">;
 
@@ -62,4 +63,19 @@ export function CodexLogo(props: LogoProps) {
 			/>
 		</svg>
 	);
+}
+
+const LOGOS: Record<NonNullable<Agent["logo"]>, ComponentType<LogoProps>> = {
+	"claude-code": ClaudeCodeLogo,
+	claude: ClaudeLogo,
+	codex: CodexLogo,
+	chatgpt: ChatGPTLogo,
+	cursor: CursorLogo,
+	grok: GrokLogo,
+};
+
+/** The logo of a built-in agent, by its `logo` key. */
+export function AgentLogo({ logo, ...props }: LogoProps & { logo: NonNullable<Agent["logo"]> }) {
+	const Logo = LOGOS[logo];
+	return <Logo {...props} />;
 }
