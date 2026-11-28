@@ -4,7 +4,7 @@ import { Menu } from "@base-ui/react/menu";
 import { type ReactNode, useRef } from "react";
 import { useCopied } from "../lib/use-copied";
 import { CheckIcon, ChevronDownIcon, CopyIcon } from "../components/icons";
-import { usePackageManager, writePm } from "../lib/package-manager";
+import { usePackageManager, usePmReady, writePm } from "../lib/package-manager";
 import { installCommands } from "../registry";
 import { useSite } from "../site-context";
 
@@ -18,9 +18,9 @@ function Parts({ pm, command, trigger }: { pm: string; command: string; trigger?
 				$
 			</span>
 			{trigger ?? (
-				<span className="flex items-center gap-0.5">
+				<span className="flex items-center gap-0.5 text-(--code-command)">
 					{pm}
-					<span className={CHEVRON} />
+					<ChevronDownIcon className={`${CHEVRON} text-fd-muted-foreground`} />
 				</span>
 			)}
 			<code className="ms-[1ch] whitespace-pre text-(--code-arg)">{rest}</code>
@@ -32,21 +32,42 @@ export function HeroInstall() {
 	const field = useRef<HTMLDivElement>(null);
 	const { package: pkg } = useSite();
 	const pm = usePackageManager(pkg.registry);
-	const commands = installCommands(pkg);
+	const ready = usePmReady();
+	const commands = installCommands(pkg.registry, pkg.name);
 	const longest = commands.reduce((a, b) => (b.command.length > a.command.length ? b : a));
-	const command = commands.find((mgr) => mgr.label === pm)?.command ?? "";
+	const command = commands.find((item) => item.manager === pm)?.command ?? "";
 	const [copied, copy] = useCopied(() => navigator.clipboard.writeText(command));
 
 	return (
 		<div
 			ref={field}
+			data-pm-registry={pkg.registry.id}
+			data-pm-ready={ready ? "" : undefined}
 			className="panel-raised flex h-9 max-w-full min-w-0 items-center gap-2 rounded-[10px] ps-3.5 pe-1"
 		>
 			<span className="grid font-mono text-[13px]">
 				<span aria-hidden className="invisible col-start-1 row-start-1 flex items-center">
-					<Parts pm={longest.label} command={longest.command} />
+					<Parts pm={longest.manager} command={longest.command} />
 				</span>
-				<span className="col-start-1 row-start-1 flex items-center">
+				{/* The other managers, hidden, so a saved choice can show before hydration. */}
+				{commands
+					.filter((item) => item.manager !== pm)
+					.map((item) => (
+						<span
+							key={item.manager}
+							aria-hidden
+							data-pm-text
+							data-pm={item.manager}
+							className="invisible col-start-1 row-start-1 flex items-center"
+						>
+							<Parts pm={item.manager} command={item.command} />
+						</span>
+					))}
+				<span
+					data-pm-text
+					data-pm={pm}
+					className="col-start-1 row-start-1 flex items-center"
+				>
 					<Parts
 						pm={pm}
 						command={command}
@@ -76,15 +97,15 @@ export function HeroInstall() {
 													writePm(pkg.registry, value)
 												}
 											>
-												{commands.map((mgr) => (
+												{commands.map((item) => (
 													<Menu.RadioItem
-														key={mgr.label}
-														value={mgr.label}
+														key={item.manager}
+														value={item.manager}
 														closeOnClick
 														className="install-menu-item"
 													>
 														<span className="flex-1">
-															{mgr.command}
+															{item.command}
 														</span>
 														<Menu.RadioItemIndicator className="flex">
 															<CheckIcon className="size-3.5" />

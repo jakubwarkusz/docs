@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { npm } from "../registry";
 import { defineSite } from "../site";
 import { createSource } from "../source/index";
 import {
@@ -26,7 +27,7 @@ afterEach(() => {
 
 const testSite = defineSite({
 	name: "docs",
-	package: { name: "@wrksz/docs", registry: "npm" },
+	package: { name: "@wrksz/docs", registry: npm },
 	description: "A documentation engine for Next.js.",
 	url: "https://docs.wrksz.dev/",
 	repo: { owner: "jakubwarkusz", name: "docs" },

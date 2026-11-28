@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { type ComponentProps, isValidElement, type ReactNode } from "react";
+import { CodeBody } from "./components/code-body";
+import { CodeGroup } from "./components/code-group";
 import { CopyCode } from "./components/copy-code";
-import { ScrollArea } from "./components/ui/scroll-area";
+import { Install } from "./components/install";
 import { cn } from "./lib/cn";
 
 type Props<T extends keyof React.JSX.IntrinsicElements> = ComponentProps<T>;
@@ -249,14 +251,16 @@ export function CodeBlock({
 					<CopyCode />
 				</span>
 			)}
-			<ScrollArea orientation="horizontal" edgeButtons={false} className="rounded-b-xl">
-				<pre {...props} data-language={language} className={cn("docs-code-pre", className)}>
-					<code>{lines}</code>
-				</pre>
-			</ScrollArea>
+			<CodeBody {...props} data-language={language} className={className}>
+				{lines}
+			</CodeBody>
 		</figure>
 	);
 }
+
+export { CodeGroup } from "./components/code-group";
+export { CodeTabs, type CodeTab } from "./components/code-tabs";
+export { Install } from "./components/install";
 
 export function Mark({ children }: { children: ReactNode }) {
 	return <mark className="rounded-[3px] bg-fd-accent px-0.5 text-inherit">{children}</mark>;
@@ -286,4 +290,6 @@ export const typography = {
 	th: TableHeader,
 	td: TableCell,
 	pre: CodeBlock,
+	CodeGroup,
+	Install,
 };

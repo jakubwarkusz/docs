@@ -1,48 +1,108 @@
-export type Registry = "npm" | "pypi";
+/**
+ * A package manager in a registry. Commands are templates: `{name}` becomes the package
+ * name, so a registry stays plain data that can travel from server to client.
+ */
+export type PackageManager = {
+	/** Name shown in the picker, e.g. `pnpm`. */
+	name: string;
+	/** Command that adds the package, e.g. `pnpm add {name}`. */
+	install: string;
+	/** Command that adds it as a development dependency. Falls back to `install`. */
+	dev?: string;
+};
+
+/**
+ * Where a package lives and how to install it. Built in: `npm` and `pypi`; anything else is
+ * a `defineRegistry` call away.
+ */
+export type Registry = {
+	/** Stable id; it also keys the reader's saved choice of package manager. */
+	id: string;
+	/** Name of the registry, e.g. `npm` or `PyPI`. */
+	label: string;
+	/** Package page, e.g. `https://www.npmjs.com/package/{name}`. */
+	url: string;
+	/** Package managers in the order the picker lists them. */
+	managers: readonly PackageManager[];
+	/** Name of the manager used until the reader picks one. Defaults to the first. */
+	fallback?: string;
+	/** Brand mark from the built-in set, shown next to the registry link. */
+	icon?: "npm" | "pypi";
+	/**
+	 * Weekly downloads for the home page: a JSON endpoint and the dotted path to the
+	 * number in its response, e.g. `{ url: "…/{name}", path: "data.last_week" }`.
+	 */
+	downloads?: { url: string; path: string };
+};
 
 export type Package = { name: string; registry: Registry };
 
-type Manager = { label: string; verb: string };
+export function defineRegistry(registry: Registry): Registry {
+	return registry;
+}
 
-export const REGISTRIES: Record<
-	Registry,
-	{ label: string; managers: readonly Manager[]; fallback: string; url: (name: string) => string }
-> = {
-	npm: {
-		label: "npm",
-		managers: [
-			{ label: "bun", verb: "add" },
-			{ label: "npm", verb: "install" },
-			{ label: "pnpm", verb: "add" },
-			{ label: "yarn", verb: "add" },
-		],
-		fallback: "pnpm",
-		url: (name) => `https://www.npmjs.com/package/${name}`,
-	},
-	pypi: {
-		label: "PyPI",
-		managers: [
-			{ label: "uv", verb: "add" },
-			{ label: "pip", verb: "install" },
-			{ label: "poetry", verb: "add" },
-			{ label: "pdm", verb: "add" },
-		],
-		fallback: "uv",
-		url: (name) => `https://pypi.org/project/${name}/`,
-	},
-};
+export const npm = defineRegistry({
+	id: "npm",
+	label: "npm",
+	url: "https://www.npmjs.com/package/{name}",
+	icon: "npm",
+	fallback: "pnpm",
+	managers: [
+		{ name: "bun", install: "bun add {name}", dev: "bun add -d {name}" },
+		{ name: "npm", install: "npm install {name}", dev: "npm install -D {name}" },
+		{ name: "pnpm", install: "pnpm add {name}", dev: "pnpm add -D {name}" },
+		{ name: "yarn", install: "yarn add {name}", dev: "yarn add -D {name}" },
+	],
+	downloads: { url: "https://api.npmjs.org/downloads/point/last-week/{name}", path: "downloads" },
+});
 
-export function installCommands(pkg: Package) {
-	return REGISTRIES[pkg.registry].managers.map((mgr) => ({
-		label: mgr.label,
-		command: `${mgr.label} ${mgr.verb} ${pkg.name}`,
+export const pypi = defineRegistry({
+	id: "pypi",
+	label: "PyPI",
+	url: "https://pypi.org/project/{name}/",
+	icon: "pypi",
+	fallback: "uv",
+	managers: [
+		{ name: "uv", install: "uv add {name}", dev: "uv add --dev {name}" },
+		{ name: "pip", install: "pip install {name}" },
+		{ name: "poetry", install: "poetry add {name}", dev: "poetry add --group dev {name}" },
+		{ name: "pdm", install: "pdm add {name}", dev: "pdm add -dG dev {name}" },
+	],
+	downloads: { url: "https://pypistats.org/api/packages/{name}/recent", path: "data.last_week" },
+});
+
+/** Registries `<Install registry="…">` can name in MDX, besides the site's own. */
+export const BUILT_IN_REGISTRIES: Readonly<Record<string, Registry>> = { npm, pypi };
+
+/** Resolves a registry id against the site's registry and the built-in ones. */
+export function findRegistry(id: string, site: Registry): Registry | undefined {
+	return site.id === id ? site : BUILT_IN_REGISTRIES[id];
+}
+
+function fill(template: string, name: string): string {
+	return template.replaceAll("{name}", name);
+}
+
+/** The command each manager runs to add `name`, as a development dependency with `dev`. */
+export function installCommands(
+	registry: Registry,
+	name: string,
+	{ dev = false }: { dev?: boolean } = {},
+): { manager: string; command: string }[] {
+	return registry.managers.map((manager) => ({
+		manager: manager.name,
+		command: fill(dev ? (manager.dev ?? manager.install) : manager.install, name),
 	}));
 }
 
-export function registryUrl(pkg: Package): string {
-	return REGISTRIES[pkg.registry].url(pkg.name);
+export function defaultManager(registry: Registry): string {
+	return registry.fallback ?? registry.managers[0]?.name ?? "";
 }
 
-export function registryLabel(pkg: Package): string {
-	return REGISTRIES[pkg.registry].label;
+export function registryUrl(pkg: Package): string {
+	return fill(pkg.registry.url, pkg.name);
+}
+
+export function downloadsUrl(pkg: Package): string | undefined {
+	return pkg.registry.downloads ? fill(pkg.registry.downloads.url, pkg.name) : undefined;
 }

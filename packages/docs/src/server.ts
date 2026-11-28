@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { downloadsUrl } from "./registry";
 import { githubUrl, type Site } from "./site";
 
 function githubHeaders() {
@@ -32,23 +33,27 @@ export function getGitHubStars(site: Site): Promise<number | null> {
 	)();
 }
 
-async function weeklyDownloads({ name, registry }: Site["package"]): Promise<number | null> {
-	if (registry === "pypi") {
-		const data = await json<{ data?: { last_week?: number } }>(
-			`https://pypistats.org/api/packages/${name}/recent`,
+async function weeklyDownloads(pkg: Site["package"]): Promise<number | null> {
+	const source = pkg.registry.downloads;
+	const url = downloadsUrl(pkg);
+	if (!source || !url) return null;
+	const data = await json<unknown>(url);
+	const value = source.path
+		.split(".")
+		.reduce<unknown>(
+			(node, key) =>
+				node && typeof node === "object"
+					? (node as Record<string, unknown>)[key]
+					: undefined,
+			data,
 		);
-		return data?.data?.last_week ?? null;
-	}
-	const data = await json<{ downloads?: number }>(
-		`https://api.npmjs.org/downloads/point/last-week/${name}`,
-	);
-	return typeof data?.downloads === "number" ? data.downloads : null;
+	return typeof value === "number" ? value : null;
 }
 
 export function getWeeklyDownloads(site: Site): Promise<number | null> {
 	return unstable_cache(
 		() => weeklyDownloads(site.package),
-		["weekly-downloads", site.package.registry, site.package.name],
+		["weekly-downloads", site.package.registry.id, site.package.name],
 		{ revalidate: 3600 },
 	)();
 }

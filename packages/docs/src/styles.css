@@ -686,3 +686,37 @@ html:has(.menu-panel:popover-open) {
 .docs-code:not(:has(figcaption)) .docs-code-pre > code {
 	padding-inline-end: 2.5rem;
 }
+
+[data-code-panel][data-hidden] {
+	display: none;
+}
+
+/*
+ * Until a saved package manager has been applied, draw a static underline in place of the
+ * sliding indicator and skip motion; `packageManagerScript` moves it to the saved tab.
+ */
+[data-pm-registry]:not([data-pm-ready]) {
+	& [data-tabs-indicator] {
+		opacity: 0;
+		transition: none;
+	}
+
+	& [data-pm-tab]::after {
+		content: "";
+		position: absolute;
+		inset-inline: 0;
+		bottom: 0;
+		height: 2px;
+		border-radius: 9999px;
+		background: var(--color-fd-foreground);
+		opacity: 0;
+	}
+
+	& [data-pm-tab][data-active]::after {
+		opacity: 1;
+	}
+
+	& [data-pm-panel] {
+		transition: none;
+	}
+}

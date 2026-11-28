@@ -12,7 +12,7 @@ import {
 } from "../components/icons";
 import { Shortcut } from "../components/ui/kbd";
 import { formatCount } from "../lib/format";
-import { registryLabel, registryUrl } from "../registry";
+import { registryUrl } from "../registry";
 import { githubUrl } from "../site";
 import { useSite } from "../site-context";
 import { Caption, Lead, Title } from "../typography";
@@ -20,6 +20,11 @@ import { HeroInstall } from "./hero-install";
 
 const BUTTON =
 	"inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-[10px] px-3.5 text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:ring-2 focus-visible:ring-fd-ring focus-visible:ring-offset-2 focus-visible:ring-offset-fd-background active:scale-[0.97]";
+
+const REGISTRY_ICONS: Record<string, ComponentType<{ className?: string }> | undefined> = {
+	npm: NpmIcon,
+	pypi: PyPIIcon,
+};
 
 function enterDelay(ms: number): CSSProperties {
 	return { "--docs-enter-delay": `${ms}ms` } as CSSProperties;
@@ -33,7 +38,7 @@ function ExternalButton({
 	statIcon: StatIcon,
 }: {
 	href: string;
-	icon: ComponentType<{ className?: string }>;
+	icon?: ComponentType<{ className?: string }> | undefined;
 	label: string;
 	stat: ReactNode;
 	statIcon: ComponentType<{ className?: string }>;
@@ -45,7 +50,7 @@ function ExternalButton({
 			rel="noopener noreferrer"
 			className={`${BUTTON} control-raised group text-fd-foreground`}
 		>
-			<Icon className="size-4" />
+			{Icon ? <Icon className="size-4" /> : null}
 			{label}
 			{stat != null ? (
 				<span className="-me-0.5 flex items-center gap-1 border-s border-fd-border ps-2 font-normal text-fd-muted-foreground tabular-nums transition-colors duration-150 group-hover:text-fd-foreground">
@@ -101,8 +106,8 @@ export function HeroContent({
 				/>
 				<ExternalButton
 					href={registryUrl(site.package)}
-					icon={site.package.registry === "pypi" ? PyPIIcon : NpmIcon}
-					label={registryLabel(site.package)}
+					icon={REGISTRY_ICONS[site.package.registry.icon ?? ""]}
+					label={site.package.registry.label}
 					stat={downloads != null ? `${formatCount(downloads)}/wk` : null}
 					statIcon={DownloadIcon}
 				/>

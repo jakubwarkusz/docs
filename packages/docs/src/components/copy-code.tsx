@@ -5,9 +5,13 @@ import { cn } from "../lib/cn";
 import { useCopied } from "../lib/use-copied";
 import { CheckIcon, CopyIcon } from "./icons";
 
-/** The code a reader would paste: every line except the ones a diff removes. */
-function codeOf(block: Element | null): string {
-	if (!block) return "";
+/**
+ * The code a reader would paste: every line of the open tab, or of the block when it has
+ * no tabs, except the ones a diff removes.
+ */
+function codeOf(frame: Element | null): string {
+	if (!frame) return "";
+	const block = frame.querySelector("[data-code-panel]:not([hidden])") ?? frame;
 	const lines = block.querySelectorAll(".line");
 	if (!lines.length) return block.querySelector("pre")?.textContent ?? "";
 	return Array.from(lines, (line) =>

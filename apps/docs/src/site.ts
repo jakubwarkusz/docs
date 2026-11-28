@@ -1,8 +1,8 @@
-import { defineSite } from "@wrksz/docs";
+import { defineSite, npm } from "@wrksz/docs";
 
 export const site = defineSite({
 	name: "docs",
-	package: { name: "@wrksz/docs", registry: "npm" },
+	package: { name: "@wrksz/docs", registry: npm },
 	description:
 		"A documentation engine for Next.js. MDX pages, a page tree, a table of contents, search on cue, and Markdown for agents.",
 	url: "https://docs.wrksz.dev",

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { WrkszMark } from "../components/wrksz-mark";
-import { registryLabel, registryUrl } from "../registry";
+import { registryUrl } from "../registry";
 import { githubUrl, type Site } from "../site";
 import { Caption } from "../typography";
 
@@ -24,7 +24,7 @@ export function Footer({ site }: { site: Site }) {
 			label: "Project",
 			links: [
 				{ label: "GitHub", href: githubUrl(site) },
-				{ label: registryLabel(site.package), href: registryUrl(site.package) },
+				{ label: site.package.registry.label, href: registryUrl(site.package) },
 			],
 		},
 	];
