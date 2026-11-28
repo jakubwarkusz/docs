@@ -5,6 +5,7 @@ import { Callout } from "./components/callout";
 import { CodeBody } from "./components/code-body";
 import { CodeGroup } from "./components/code-group";
 import { CopyCode } from "./components/copy-code";
+import { HeadingLink } from "./components/heading-link";
 import { Install } from "./components/install";
 import { Prop, Props as PropList } from "./components/props";
 import { Steps } from "./components/steps";
@@ -67,19 +68,7 @@ export function Heading({
 			)}
 			{...props}
 		>
-			{id ? (
-				<a href={`#${id}`} className="outline-none focus-visible:underline">
-					{children}
-					<span
-						aria-hidden
-						className="ms-2 text-fd-muted-foreground opacity-0 transition-opacity duration-150 group-hover/heading:opacity-100"
-					>
-						#
-					</span>
-				</a>
-			) : (
-				children
-			)}
+			{id ? <HeadingLink id={id}>{children}</HeadingLink> : children}
 		</Tag>
 	);
 }

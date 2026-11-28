@@ -249,3 +249,14 @@ export function CloseIcon(props: IconProps) {
 		</Solid>
 	);
 }
+
+export function HashIcon(props: IconProps) {
+	return (
+		<Solid {...props}>
+			<path
+				fill="none"
+				d="M6.75 3.25 5.5 12.75M10.5 3.25l-1.25 9.5M3.5 6.25h9.25M3.25 9.75h9.25"
+			/>
+		</Solid>
+	);
+}
