@@ -45,6 +45,9 @@ GitHub repository used for header/sidebar links and `EditPageAction`. `branch` d
 <Prop name="version" type="string | false">
 Version badge shown next to the site name. When omitted, `DocsRoot` fetches the latest version from `package.registry.latest` on the server (cached for 1 hour). Pass a string to pin it, or `false` to hide it.
 </Prop>
+<Prop name="ogImages" type="boolean">
+Points the Open Graph and X images of the home page and every docs page at the cards `createOgRoute` draws. Mount the route at `app/og/[[...path]]/route.tsx` first; see [SEO and agents](/docs/guides/seo-and-agents#open-graph-images-wrkszdocsog).
+</Prop>
 <Prop name="nav" type="SiteLink[]">
 Extra links shown in the home page header.
 </Prop>

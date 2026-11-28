@@ -8,6 +8,7 @@ const ENTRIES = [
 	"src/home/index.ts",
 	"src/llms.ts",
 	"src/next.ts",
+	"src/og.tsx",
 	"src/root.tsx",
 	"src/seo/index.ts",
 	"src/source/index.ts",

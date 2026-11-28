@@ -26,6 +26,11 @@ export type Site = {
 	 * registry; a string pins it; `false` hides it.
 	 */
 	version?: string | false;
+	/**
+	 * Point the Open Graph and X images of every page at the ones `createOgRoute` draws.
+	 * Mount the route at `app/og/[[...path]]/route.tsx` first.
+	 */
+	ogImages?: boolean;
 };
 
 export function defineSite(site: Site): Site {

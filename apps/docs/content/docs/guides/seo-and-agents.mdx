@@ -31,9 +31,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
 	const page = source.page((await props.params).slug);
 	if (!page) notFound();
-	return pageMetadata(site, source, page, {
-		ogImage: (entry) => `/og${entry.url}.png`,
-	});
+	return pageMetadata(site, source, page);
 }
 ```
 
@@ -45,6 +43,34 @@ export async function generateMetadata(
 - Open Graph `article` metadata and `modifiedTime` from `source.updated(page)`
 - `keywords` from frontmatter
 - `robots: { index: false, follow: false }` whenever a page has `hidden: true` or `draft: true`
+- Open Graph and X images, once the site generates them (below) or `ogImage` returns a URL
+
+## Open Graph images (`@wrksz/docs/og`)
+
+`createOgRoute` draws a 1200 × 630 card for the home page and every docs page at build time: the site's mark and name, where the page sits, its title and description, in the docs' dark palette. Mount it once and set `ogImages: true`, and `siteMetadata` and `pageMetadata` point every page at its card.
+
+<CodeGroup>
+
+```tsx title="src/app/og/[[...path]]/route.tsx"
+import { createOgRoute } from "@wrksz/docs/og";
+import { site } from "../../../site";
+import { source } from "../../../source";
+
+export const dynamicParams = false;
+
+export const { GET, generateStaticParams } = createOgRoute(site, source);
+```
+
+```ts title="src/site.ts"
+export const site = defineSite({
+	// …
+	ogImages: true,
+});
+```
+
+</CodeGroup>
+
+The cards live at `/og/image.png` for the home page and `/og/docs/<path>/image.png` for each page. To use your own images for some pages, return their URL from `pageMetadata`'s `ogImage` option; pages it skips keep the generated card.
 
 ## Sitemap and robots.txt
 

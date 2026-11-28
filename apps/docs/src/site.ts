@@ -7,6 +7,7 @@ export const site = defineSite({
 		"A documentation engine for Next.js. MDX pages, a page tree, a table of contents, search on cue, and Markdown for agents.",
 	url: "https://docs.wrksz.dev",
 	repo: { owner: "jakubwarkusz", name: "docs" },
+	ogImages: true,
 	footer: [
 		{
 			label: "Libraries",

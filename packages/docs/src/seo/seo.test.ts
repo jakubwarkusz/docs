@@ -94,6 +94,23 @@ describe("siteMetadata & pageMetadata", () => {
 		const draftMeta = pageMetadata(testSite, source, source.page(["wip"])!);
 		expect(draftMeta.robots).toEqual({ index: false, follow: false });
 	});
+
+	it("points the site and every page at the generated images with ogImages", () => {
+		const site = { ...testSite, ogImages: true };
+		const source = createFixture({ "guides/seo.mdx": "---\ntitle: SEO\n---\nBody" });
+		expect(siteMetadata(site).openGraph?.images).toEqual([
+			{
+				url: "https://docs.wrksz.dev/og/image.png",
+				width: 1200,
+				height: 630,
+				alt: "@wrksz/docs",
+			},
+		]);
+		expect(pageMetadata(site, source, source.page(["guides", "seo"])!).twitter?.images).toEqual(
+			["https://docs.wrksz.dev/og/docs/guides/seo/image.png"],
+		);
+		expect(siteMetadata(testSite).openGraph?.images).toBeUndefined();
+	});
 });
 
 describe("createSitemap & createRobots", () => {

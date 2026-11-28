@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import type { Site } from "../site";
 import type { ContentPage, Source } from "../source/index";
-import { absoluteUrl } from "./url";
+import { absoluteUrl, ogPagePath, ogSitePath } from "./url";
 
 /** Options for `pageMetadata`. */
 export type PageMetadataOptions = {
-	/** Optional resolver returning an absolute or root-relative Open Graph image URL for a page. */
+	/**
+	 * Returns an absolute or root-relative Open Graph image URL for a page. Without it, a site
+	 * with `ogImages: true` uses the generated `/og/docs/…/image.png`.
+	 */
 	ogImage?: (page: ContentPage) => string | undefined;
 	/** Additional metadata fields merged at the top level. */
 	overrides?: Metadata;
@@ -17,6 +20,7 @@ export type PageMetadataOptions = {
 export function siteMetadata(site: Site, overrides?: Metadata): Metadata {
 	const name = site.package.name;
 	const url = absoluteUrl(site, "/");
+	const image = site.ogImages ? absoluteUrl(site, ogSitePath()) : undefined;
 
 	return {
 		metadataBase: new URL(site.url),
@@ -34,11 +38,13 @@ export function siteMetadata(site: Site, overrides?: Metadata): Metadata {
 			title: name,
 			description: site.description,
 			url,
+			...(image ? { images: [{ url: image, width: 1200, height: 630, alt: name }] } : {}),
 		},
 		twitter: {
 			card: "summary_large_image",
 			title: name,
 			description: site.description,
+			...(image ? { images: [image] } : {}),
 		},
 		...overrides,
 	};
@@ -59,7 +65,7 @@ export function pageMetadata(
 	const description = page.data.description ?? site.description;
 	const url = absoluteUrl(site, page.url);
 	const modified = source.updated(page);
-	const imagePath = options?.ogImage?.(page);
+	const imagePath = options?.ogImage?.(page) ?? (site.ogImages ? ogPagePath(page) : undefined);
 	const imageUrl = imagePath
 		? /^https?:\/\//.test(imagePath)
 			? imagePath
@@ -81,7 +87,9 @@ export function pageMetadata(
 			description,
 			url,
 			...(modified ? { modifiedTime: modified.toISOString() } : {}),
-			...(imageUrl ? { images: [{ url: imageUrl, alt: title }] } : {}),
+			...(imageUrl
+				? { images: [{ url: imageUrl, width: 1200, height: 630, alt: title }] }
+				: {}),
 		},
 		twitter: {
 			card: "summary_large_image",

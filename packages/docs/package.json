@@ -21,6 +21,7 @@
 		"./home": "./src/home/index.ts",
 		"./llms": "./src/llms.ts",
 		"./next": "./src/next.ts",
+		"./og": "./src/og.tsx",
 		"./root": "./src/root.tsx",
 		"./seo": "./src/seo/index.ts",
 		"./source": "./src/source/index.ts",
