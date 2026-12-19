@@ -250,6 +250,16 @@ export function CloseIcon(props: IconProps) {
 	);
 }
 
+/** A page of text: a filled sheet with three lines cut out of it. */
+export function PageIcon(props: IconProps) {
+	return (
+		<Solid {...props}>
+			<rect x="3" y="1.5" width="10" height="13" rx="2.25" stroke="none" />
+			<path fill="none" stroke="black" d="M5.75 5.5h4.5M5.75 8h4.5M5.75 10.5h2.5" />
+		</Solid>
+	);
+}
+
 export function HashIcon(props: IconProps) {
 	return (
 		<Solid {...props}>

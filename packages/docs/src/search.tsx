@@ -3,6 +3,7 @@
 import { Cue } from "@wrksz/cue";
 import { useRouter } from "next/navigation";
 import { createContext, type ReactNode, use, useMemo, useState } from "react";
+import { HashIcon, PageIcon } from "./components/icons";
 
 /**
  * One result in the search palette: a page, or a section of one (`page` names the page it
@@ -60,6 +61,9 @@ export function SearchProvider({ pages, children }: { pages: SearchEntry[]; chil
 								label={entry.title}
 								onSelect={() => router.push(entry.url)}
 							>
+								<Cue.Icon>
+									<PageIcon />
+								</Cue.Icon>
 								<Cue.Highlight />
 							</Cue.Item>
 						))}
@@ -74,8 +78,11 @@ export function SearchProvider({ pages, children }: { pages: SearchEntry[]; chil
 									keywords={entry.page ? [entry.page] : undefined}
 									onSelect={() => router.push(entry.url)}
 								>
+									<Cue.Icon>
+										<HashIcon />
+									</Cue.Icon>
 									<Cue.Highlight />
-									<span className="shrink-0 truncate text-xs text-fd-muted-foreground">
+									<span className="min-w-0 shrink truncate text-sm text-fd-muted-foreground">
 										{entry.page}
 									</span>
 								</Cue.Item>
@@ -84,6 +91,7 @@ export function SearchProvider({ pages, children }: { pages: SearchEntry[]; chil
 					) : null}
 					<Cue.Empty>Nothing matches that.</Cue.Empty>
 				</Cue.List>
+				<Cue.Footer />
 			</Cue.Dialog>
 		</SearchContext>
 	);
