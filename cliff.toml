@@ -58,6 +58,7 @@ split_commits = false
 commit_parsers = [
     { message = "^docs: (update|generate) CHANGELOG\\.md", skip = true },
     { message = "^Merge (pull request|branch|remote-tracking branch)", skip = true },
+    { message = "^chore: merge", skip = true },
     { breaking = true, group = "<!-- 0 -->Breaking Changes" },
     { message = "^feat", group = "<!-- 1 -->Added" },
     { message = "^fix", group = "<!-- 2 -->Fixed" },
