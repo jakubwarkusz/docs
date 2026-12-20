@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Miscellaneous
+
+- Merge changelog update ([20d614b](https://github.com/jakubwarkusz/docs/commit/20d614b4b7fa599d2eeec7d60f7ef579cf07d8d1))
+
+## [0.2.2] - 2026-12-20
+
+### Fixed
+
+- *(types)* Drop extra parentheses around function types ([a2ff887](https://github.com/jakubwarkusz/docs/commit/a2ff887d22f3b503c9b2f9f0c2c7ef67477b4d22))
+
 ## [0.2.1] - 2026-12-19
 
 ### Added
@@ -86,6 +98,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial commit ([bb516a8](https://github.com/jakubwarkusz/docs/commit/bb516a8df4204351ca604666397b03bd0090fcf6))
 
+[unreleased]: https://github.com/jakubwarkusz/docs/compare/v0.2.2..HEAD
+[0.2.2]: https://github.com/jakubwarkusz/docs/compare/v0.2.1..v0.2.2
 [0.2.1]: https://github.com/jakubwarkusz/docs/compare/v0.2.0..v0.2.1
 [0.2.0]: https://github.com/jakubwarkusz/docs/compare/v0.1.1..v0.2.0
 [0.1.1]: https://github.com/jakubwarkusz/docs/compare/v0.1.0..v0.1.1
