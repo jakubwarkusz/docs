@@ -5,7 +5,7 @@ A documentation engine for Next.js App Router. Turns a folder of `.mdx` and `.md
 ## Features
 
 - **MDX and content (`@wrksz/docs/source`)**: folder scanning, validated YAML frontmatter, `meta.json` ordering and section headings, automatic TOC, and syntax highlighting via `@pierre/highlights` with file titles, line highlights, and diffs.
-- **Layouts and components (`@wrksz/docs/docs`, `@wrksz/docs/home`, `@wrksz/docs/typography`)**: `DocsLayout`, `DocsPage`, `PageHeader`, `PageFooter`, sticky TOC, landing primitives, and built-in MDX components (`Callout`, `Install`, `CodeGroup`, `Tabs`, `Steps`, `Props`, `Cards`, `Details`, `Do`/`Dont`, `Badge`, `Image`, `AgentPrompt`).
+- **Layouts and components (`@wrksz/docs/docs`, `@wrksz/docs/home`, `@wrksz/docs/typography`)**: `DocsLayout`, `DocsPage`, `PageHeader`, `PageFooter`, sticky TOC, landing primitives, and built-in MDX components (`Callout`, `Install`, `CodeGroup`, `Tabs`, `Steps`, `Props`, `Cards`, `Details`, `Do`/`Dont`, `Badge`, `Kbd`, `Preview`, `Image`, `AgentPrompt`).
 - **Search and theming**: built-in `Cmd+K` command palette powered by `@wrksz/cue` and flash-free theming powered by `@wrksz/themes`.
 - **SEO and AI agents (`@wrksz/docs/seo`, `@wrksz/docs/llms`)**: `siteMetadata`, `pageMetadata`, `createSitemap`, `createRobots`, JSON-LD, `/llms.txt`, `/llms-full.txt`, and per-page `/docs/*.md` responses.
 

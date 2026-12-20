@@ -12,7 +12,9 @@ import { Details } from "./components/details";
 import { Heading } from "./components/heading";
 import { Image } from "./components/image";
 import { Install } from "./components/install";
+import { Kbd } from "./components/keys";
 import { Do, Dont, Pair, Pairs } from "./components/practice";
+import { Preview } from "./components/preview";
 import { Prop, Props as PropList } from "./components/props";
 import {
 	Table,
@@ -245,7 +247,9 @@ export { CodeTabs, type CodeTab } from "./components/code-tabs";
 export { Details } from "./components/details";
 export { Image } from "./components/image";
 export { Install } from "./components/install";
+export { Kbd } from "./components/keys";
 export { Do, Dont, Pair, Pairs } from "./components/practice";
+export { Preview } from "./components/preview";
 export { Prop, Props } from "./components/props";
 export { Steps } from "./components/steps";
 
@@ -308,8 +312,10 @@ export const typography = {
 	Dont,
 	Image,
 	Install,
+	Kbd,
 	Pair,
 	Pairs,
+	Preview,
 	Prop,
 	Props: PropList,
 	PropsTable: PropList,

@@ -108,6 +108,27 @@ describe("mdxToMarkdown", () => {
 		);
 	});
 
+	it("writes keys as text, with mod for both systems", () => {
+		expect(mdxToMarkdown('Press <Kbd keys="mod+shift+k" /> or <Kbd keys="g d" />.')).toBe(
+			"Press `Cmd/Ctrl+Shift+K` or `G then D`.\n",
+		);
+	});
+
+	it("keeps only the code of a preview", () => {
+		const out = mdxToMarkdown(
+			[
+				"<Preview>",
+				"<Button>Copy</Button>",
+				"",
+				'```tsx title="a.tsx"',
+				"<Button />",
+				"```",
+				"</Preview>",
+			].join("\n"),
+		);
+		expect(out).toBe('```tsx title="a.tsx"\n<Button />\n```\n');
+	});
+
 	it("keeps the content of components it does not know and lets sites add their own", () => {
 		expect(mdxToMarkdown("<Unknown>\nKept.\n</Unknown>")).toBe("Kept.\n");
 		const out = mdxToMarkdown('<Demo name="toggle" />', {

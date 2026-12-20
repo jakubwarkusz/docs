@@ -127,6 +127,48 @@ const CALLOUTS: Record<string, string> = {
 	danger: "Danger",
 };
 
+const KEY_NAMES: Record<string, string> = {
+	mod: "Cmd/Ctrl",
+	cmd: "Cmd",
+	command: "Cmd",
+	meta: "Cmd",
+	ctrl: "Ctrl",
+	control: "Ctrl",
+	alt: "Alt",
+	option: "Alt",
+	shift: "Shift",
+	enter: "Enter",
+	return: "Enter",
+	esc: "Esc",
+	escape: "Esc",
+	backspace: "Backspace",
+	delete: "Backspace",
+	up: "Up",
+	down: "Down",
+	left: "Left",
+	right: "Right",
+};
+
+/** `"mod+shift+k g"` as text an agent reads: `Cmd/Ctrl+Shift+K then G`. */
+export function keysText(keys: string): string {
+	return keys
+		.trim()
+		.split(/\s+/)
+		.map((step) =>
+			step
+				.split("+")
+				.filter(Boolean)
+				.map((key) => {
+					const name = key.replace(/^"|"$/g, "");
+					const known = KEY_NAMES[name.toLowerCase()];
+					if (known) return known;
+					return name.length === 1 ? name.toUpperCase() : name;
+				})
+				.join("+"),
+		)
+		.join(" then ");
+}
+
 /** How each built-in component reads as plain Markdown. */
 export const builtInLowerings: Record<string, Lowering> = {
 	Callout(element, { attr, children, inline }) {
@@ -165,6 +207,15 @@ export const builtInLowerings: Record<string, Lowering> = {
 
 	Badge: () => undefined,
 	CodeGroup: () => undefined,
+
+	Kbd(_element, { attr }) {
+		return [{ type: "inlineCode", value: keysText(string(attr("keys"))) }];
+	},
+
+	// The example is for the eye; agents get its code.
+	Preview(_element, { children: nodes }) {
+		return nodes.filter((node) => node.type === "code");
+	},
 
 	Install(element, { attr, options }) {
 		const id = string(attr("registry"));

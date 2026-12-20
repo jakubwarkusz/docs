@@ -265,6 +265,40 @@ Added in <Badge>v0.1</Badge>, status <Badge tone="info">new</Badge>, <Badge tone
 Added in <Badge>v0.1</Badge>, <Badge tone="warning">beta</Badge>, or <Badge tone="danger">breaking</Badge>.
 ```
 
+## Preview
+
+A working example with its code underneath. Everything inside that isn't a fenced code block is the example; the fences become its code, as tabs when there are several. Pass your own components through `components` on `<Body>` to show them here. In the `.md` version only the code is kept.
+
+<Preview>
+<Badge tone="success">stable</Badge> <Badge tone="warning">beta</Badge>
+
+```mdx title="status.mdx"
+<Badge tone="success">stable</Badge> <Badge tone="warning">beta</Badge>
+```
+</Preview>
+
+````mdx
+<Preview>
+<Badge tone="success">stable</Badge> <Badge tone="warning">beta</Badge>
+
+```mdx title="status.mdx"
+<Badge tone="success">stable</Badge> <Badge tone="warning">beta</Badge>
+```
+</Preview>
+````
+
+Set `align="start"` for examples wider than they are tall, like a form.
+
+## Kbd
+
+A keyboard shortcut inside a sentence. `mod` draws Command on a Mac and Ctrl elsewhere; a space separates the steps of a sequence. In the `.md` version it reads as `Cmd/Ctrl+K`.
+
+Press <Kbd keys="mod+k" /> to search, or <Kbd keys="g d" /> to open the docs.
+
+```mdx
+Press <Kbd keys="mod+k" /> to search, or <Kbd keys="g d" /> to open the docs.
+```
+
 ## Image
 
 Theme-aware images with an optional caption and a built-in full-screen zoom viewer (`+`, `-`, `0`, or click to zoom). Standard Markdown images (`![alt](src)`) use the same component automatically.
