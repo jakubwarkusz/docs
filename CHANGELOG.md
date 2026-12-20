@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-19
+
+### Added
+
+- *(search)* Show page and section icons and a key footer ([ed33ec2](https://github.com/jakubwarkusz/docs/commit/ed33ec2a256b65b5dc905d2b171b547f4e74cccc))
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
@@ -80,6 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial commit ([bb516a8](https://github.com/jakubwarkusz/docs/commit/bb516a8df4204351ca604666397b03bd0090fcf6))
 
+[0.2.1]: https://github.com/jakubwarkusz/docs/compare/v0.2.0..v0.2.1
 [0.2.0]: https://github.com/jakubwarkusz/docs/compare/v0.1.1..v0.2.0
 [0.1.1]: https://github.com/jakubwarkusz/docs/compare/v0.1.0..v0.1.1
 [0.1.0]: https://github.com/jakubwarkusz/docs/tree/v0.1.0
