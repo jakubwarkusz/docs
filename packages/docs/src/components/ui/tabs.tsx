@@ -1,7 +1,7 @@
 "use client";
 
 import { Tabs as Base } from "@base-ui/react/tabs";
-import { type ComponentProps, createContext, type ReactNode, use } from "react";
+import { type ComponentProps, createContext, type ReactNode, use, useRef } from "react";
 
 import { cn } from "../../lib/cn";
 import { ScrollArea } from "./scroll-area";
@@ -10,14 +10,57 @@ type Variant = "underline" | "pill";
 
 const VariantContext = createContext<Variant>("underline");
 
-/** Root of a tab set. Pass `value` and `onValueChange` to control it, or `defaultValue`. */
+const EASE = "cubic-bezier(0.2, 0, 0, 1)";
+
+/**
+ * Root of a tab set. Pass `value` and `onValueChange` to control it, or `defaultValue`. When
+ * the panels differ in height, the set grows or shrinks to the new one in step with the
+ * indicator instead of jumping, so the page below doesn't lurch.
+ */
 export function Tabs({
 	className = "",
+	onValueChange,
 	...props
 }: Omit<ComponentProps<typeof Base.Root>, "className"> & {
 	className?: string;
 }) {
-	return <Base.Root className={cn("flex min-w-0 flex-col gap-4", className)} {...props} />;
+	const root = useRef<HTMLDivElement>(null);
+	const running = useRef<Animation | null>(null);
+
+	const resize: typeof onValueChange = (value, details) => {
+		onValueChange?.(value, details);
+		const element = root.current;
+		if (!element || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const from = element.getBoundingClientRect().height;
+		running.current?.cancel();
+		// The new panel is in the DOM by the next frame, before it is painted.
+		requestAnimationFrame(() => {
+			const to = element.getBoundingClientRect().height;
+			if (Math.abs(to - from) < 1) return;
+			const overflow = element.style.overflow;
+			element.style.overflow = "hidden";
+			const animation = element.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+				duration: 300,
+				easing: EASE,
+			});
+			running.current = animation;
+			const done = () => {
+				if (running.current === animation) running.current = null;
+				element.style.overflow = overflow;
+			};
+			animation.addEventListener("finish", done, { once: true });
+			animation.addEventListener("cancel", done, { once: true });
+		});
+	};
+
+	return (
+		<Base.Root
+			ref={root}
+			className={cn("flex min-w-0 flex-col gap-4", className)}
+			onValueChange={resize}
+			{...props}
+		/>
+	);
 }
 
 export type TabsListProps = {
@@ -114,7 +157,7 @@ export function Tab({ icon, count, className = "", children, ...props }: TabProp
 			{icon}
 			{children}
 			{count !== undefined && (
-				<span className="min-w-5 rounded-full bg-fd-foreground/7 px-1.5 text-center text-xs text-fd-muted-foreground tabular-nums transition-colors duration-150 group-data-active/tab:bg-fd-foreground group-data-active/tab:text-fd-background">
+				<span className="min-w-5 rounded-full bg-fd-foreground/7 px-1.5 text-center text-xs text-fd-muted-foreground tabular-nums group-data-active/tab:bg-fd-foreground group-data-active/tab:text-fd-background">
 					{count}
 				</span>
 			)}
@@ -122,7 +165,10 @@ export function Tab({ icon, count, className = "", children, ...props }: TabProp
 	);
 }
 
-/** Content of the tab with the same `value`; it fades in when the tab opens. */
+/**
+ * Content of the tab with the same `value`. It swaps at once, and the one leaving hides right
+ * away instead of sharing a frame with the new one; the set's height moves instead.
+ */
 export function TabsPanel({
 	className = "",
 	...props
@@ -132,7 +178,7 @@ export function TabsPanel({
 	return (
 		<Base.Panel
 			className={cn(
-				"outline-none transition-opacity duration-200 ease-out starting:opacity-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fd-ring motion-reduce:transition-none",
+				"outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fd-ring data-ending-style:hidden",
 				className,
 			)}
 			{...props}
