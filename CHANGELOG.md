@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-20
+
+### Added
+
+- *(docs)* Add Preview and Kbd components ([a77ad1a](https://github.com/jakubwarkusz/docs/commit/a77ad1a91422139de674ff4114e847253b6b349e))
+
+### Fixed
+
+- *(docs)* Stop tabs from jumping when they switch ([01afa74](https://github.com/jakubwarkusz/docs/commit/01afa74f16e11ebca04ec55fbbb851bee3016117))
+
+### Miscellaneous
+
+- *(changelog)* Skip merge commits ([55fba05](https://github.com/jakubwarkusz/docs/commit/55fba05c077ca447f6569df86e35e28b8ab8112d))
+
 ## [0.2.2] - 2026-12-20
 
 ### Fixed
@@ -92,6 +106,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial commit ([bb516a8](https://github.com/jakubwarkusz/docs/commit/bb516a8df4204351ca604666397b03bd0090fcf6))
 
+[0.3.0]: https://github.com/jakubwarkusz/docs/compare/v0.2.2..v0.3.0
 [0.2.2]: https://github.com/jakubwarkusz/docs/compare/v0.2.1..v0.2.2
 [0.2.1]: https://github.com/jakubwarkusz/docs/compare/v0.2.0..v0.2.1
 [0.2.0]: https://github.com/jakubwarkusz/docs/compare/v0.1.1..v0.2.0
