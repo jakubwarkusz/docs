@@ -33,10 +33,23 @@ const tagText = (tag: JsDocTag) =>
 		.trim()
 		.replace(/^`(.*)`$/s, "$1");
 
+/** Drops parentheses around a whole type: `(() => void)` becomes `() => void`. */
+function unwrap(text: string): string {
+	if (!text.startsWith("(") || !text.endsWith(")")) return text;
+	let depth = 0;
+	for (let i = 0; i < text.length; i++) {
+		if (text[i] === "(") depth++;
+		else if (text[i] === ")") depth--;
+		// The first parenthesis closes before the end, so it doesn't wrap the whole type.
+		if (depth === 0 && i < text.length - 1) return text;
+	}
+	return text.slice(1, -1).trim();
+}
+
 /**
  * A field's type as the author wrote it, so unions keep their order (`"light" | "dark"`), or
  * as the checker prints it when the field has no written type. An optional field drops the
- * `| undefined` it carries.
+ * `| undefined` it carries, with the parentheses a function type needed beside it.
  */
 function typeText(checker: Checker, symbol: Symbol, optional: boolean): string {
 	const node = symbol.valueDeclaration?.resolve() as
@@ -47,7 +60,7 @@ function typeText(checker: Checker, symbol: Symbol, optional: boolean): string {
 		: undefined;
 	const type = written ? undefined : checker.getTypeOfSymbol(symbol);
 	const text = written ?? (type ? checker.typeToString(type) : "unknown");
-	return optional ? text.replace(/ \| undefined$/, "") : text;
+	return optional ? unwrap(text.replace(/ \| undefined$/, "")) : text;
 }
 
 function field(api: Api, checker: Checker, symbol: Symbol): TypeField {

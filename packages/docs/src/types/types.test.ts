@@ -25,6 +25,13 @@ export interface ProviderProps {
 	legacy?: boolean;
 }
 
+export interface Callbacks {
+	onOpen?: ((open: boolean) => void) | undefined;
+	render?: ((value: string) => string) | null | undefined;
+	pick?: (() => void) | (() => string) | undefined;
+	plain?: () => void;
+}
+
 export function Provider(props: { open: boolean; label?: string }) {
 	return props.open;
 }
@@ -70,6 +77,16 @@ describe("type adapters", () => {
 		expect(table.fields.map((field) => [field.name, field.type, field.required])).toEqual([
 			["open", "boolean", true],
 			["label", "string", false],
+		]);
+	});
+
+	it("drops the parentheses left around an optional function type", () => {
+		const table = readType({ from: "./api.ts", cwd: dir }, "Callbacks");
+		expect(table.fields.map((field) => field.type)).toEqual([
+			"(open: boolean) => void",
+			"((value: string) => string) | null",
+			"(() => void) | (() => string)",
+			"() => void",
 		]);
 	});
 
